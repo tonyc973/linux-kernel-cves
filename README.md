@@ -17,6 +17,22 @@ pip install pytest && pytest
 
 `data/` is not committed: it is 32 MB and the script rebuilds it.
 
+## Label the data
+
+Rules for people and for the LLM: [`docs/labeling-guide.md`](docs/labeling-guide.md). The 200 CVEs that people label
+are saved with their text in [`labels/gold_cves.jsonl`](labels/gold_cves.jsonl), so labelling by hand needs neither
+`collect.py` nor an API key. Only `llm` needs one: put it in a file named `.env` (it is never committed):
+`OPENAI_API_KEY=sk-...`
+
+```bash
+pip install -r requirements.txt
+python label.py human --name ana   # each team member labels the same 200 CVEs in the terminal (q = stop, resumes later)
+python label.py resolve            # together: settle the CVEs where you disagree -> labels/gold.jsonl
+python label.py llm --gold         # the LLM labels the same 200 (a few cents)
+python label.py report             # how often you agree, how often the LLM is right -> labels/report.md
+python label.py llm                # if the LLM is good enough: label everything (~24,000 CVEs, ~5 dollars, ~1 hour)
+```
+
 ## Credits
 
 CVE records © The MITRE Corporation, used under the [CVE Program Terms of Use](https://www.cve.org/Legal/TermsOfUse).

@@ -1,1 +1,4 @@
+openai>=1.40         # label.py: the LLM that labels the CVEs
+python-dotenv>=1.0   # label.py: reads OPENAI_API_KEY from .env
+scikit-learn>=1.4    # label.py: Cohen's kappa and F1
 pytest
