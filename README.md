@@ -21,8 +21,19 @@ pip install pytest && pytest
 
 Rules for people and for the LLM: [`docs/labeling-guide.md`](docs/labeling-guide.md). The 200 CVEs that people label
 are saved with their text in [`labels/gold_cves.jsonl`](labels/gold_cves.jsonl), so labelling by hand needs neither
-`collect.py` nor an API key. Only `llm` needs one: put it in a file named `.env` (it is never committed):
-`OPENAI_API_KEY=sk-...`
+`collect.py` nor an API key. Only `llm` needs one: put it in a file named `.env` (it is never committed).
+
+The labelling LLM is **DeepSeek** (`deepseek-flash`) by default: `DEEPSEEK_API_KEY=sk-...` in `.env`. To use OpenAI
+(`gpt-4.1-mini`, the model behind the labels made so far), also add `LLM_PROVIDER=openai`, or put it before a single
+command: `LLM_PROVIDER=openai python label.py report`. Each provider has its own files, so their labels never mix:
+
+| provider | labels | report |
+|---|---|---|
+| `deepseek` (default) | `data/llm_labels_deepseek.jsonl` | `labels/report_deepseek.md` |
+| `openai` | `data/llm_labels.jsonl` | `labels/report.md` |
+
+DeepSeek cannot force the answer into a JSON schema the way OpenAI can. `label.py` asks it for JSON, checks every
+answer against the allowed values and asks again (up to 3 times) when an answer is blank or invalid.
 
 ```bash
 pip install -r requirements.txt
@@ -30,7 +41,8 @@ python label.py human --name ana   # one person labels the 200 CVEs in the termi
 python label.py resolve            # hand labels -> labels/gold.jsonl (if several people labelled, settle where they differ)
 python label.py llm --gold         # the LLM labels the same 200 (a few cents)
 python label.py report             # how often you agree, how often the LLM is right -> labels/report.md
-python label.py llm                # if the LLM is good enough: label everything (~24,000 CVEs with gpt-4.1-mini, ~10-15 dollars, ~1 hour)
+python label.py llm                # if the LLM is good enough: label everything (~24,800 CVEs; DeepSeek ~3-7 dollars, cheapest
+                                   #   outside 01-04 and 06-10 UTC on weekdays; gpt-4.1-mini ~10-15 dollars)
 python label.py split              # train/validation files for training a model; the test set is labels/gold.jsonl
 ```
 

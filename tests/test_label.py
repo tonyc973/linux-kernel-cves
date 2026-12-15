@@ -1,3 +1,5 @@
+import pytest
+
 import label
 
 
@@ -53,3 +55,44 @@ def test_split_keeps_gold_out_and_same_text_together(tmp_path, monkeypatch):
     assert all(cve["impact"] == "none" for cve in train + validation)    # the LLM labels are attached
     same = {cve["id"] for cve in validation if cve["description"] == "same"}
     assert same in (set(), {"CVE-4", "CVE-5"})                           # identical texts never split up
+
+
+class FakeDeepSeek:
+    """Answers with the given reply texts in turn and remembers every request. No API call, no cost."""
+    def __init__(self, *replies):
+        self.replies, self.requests = list(replies), []
+        self.chat = self.completions = self  # so that client.chat.completions.create(...) works
+
+    def create(self, **request):
+        self.requests.append(request)
+        message = type("Message", (), {"content": self.replies.pop(0)})
+        return type("Reply", (), {"choices": [type("Choice", (), {"message": message})]})
+
+
+GOOD = '{"reason": "r", "bug_type": "race", "attacker": "remote", "impact": "none"}'
+
+
+def test_deepseek_reply_is_checked_and_asked_again(monkeypatch):
+    monkeypatch.setattr(label, "PROVIDER", "deepseek")
+    client = FakeDeepSeek("   ", '{"reason": "r", "bug_type": "typo"}', GOOD)  # blank, then invalid, then fine
+    record = label.ask_llm(client, {"id": "CVE-1", "description": "text"})
+    assert record == {"id": "CVE-1", "reason": "r", "bug_type": "race", "attacker": "remote", "impact": "none",
+                      "model": label.MODEL}
+    first = client.requests[0]
+    assert first["response_format"] == {"type": "json_object"}
+    assert first["extra_body"] == {"thinking": {"type": "disabled"}}
+    assert "json" in first["messages"][0]["content"].lower()             # DeepSeek's JSON mode requires the word
+    assert first["messages"][0]["content"].startswith(label.GUIDE.read_text(encoding="utf-8"))  # guide unchanged
+    assert [r["temperature"] for r in client.requests] == [0, 0.5, 0.5]
+
+
+def test_deepseek_gives_up_after_three_bad_replies(monkeypatch):
+    monkeypatch.setattr(label, "PROVIDER", "deepseek")
+    with pytest.raises(ValueError, match="no valid answer"):
+        label.ask_llm(FakeDeepSeek("", "", "not json", GOOD), {"id": "CVE-1", "description": "text"})
+
+
+def test_each_provider_keeps_its_own_labels_and_report():
+    files = [(p["labels"], p["report"]) for p in label.PROVIDERS.values()]
+    assert len(set(files)) == len(files)
+    assert label.PROVIDERS["openai"]["labels"].name == "llm_labels.jsonl"  # the gpt-4.1-mini labels made so far

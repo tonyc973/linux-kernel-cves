@@ -11,9 +11,13 @@ Four commands, run in this order:
 
 The LLM and the people follow the same rules: docs/labeling-guide.md is sent to the LLM word for word.
 Every command can be stopped at any time (Ctrl+C, or q) and continues where it stopped when run again.
+
+Which LLM: DeepSeek (deepseek-flash) by default, or OpenAI (gpt-4.1-mini) with LLM_PROVIDER=openai, in .env or
+on the command line. Each provider has its own label file and report, so their labels never mix.
 """
 import argparse
 import json
+import os
 import random
 import sys
 from collections import Counter
@@ -22,22 +26,48 @@ from itertools import combinations
 from pathlib import Path
 from typing import Literal, get_args
 
-from pydantic import BaseModel
+from dotenv import load_dotenv
+from pydantic import BaseModel, ValidationError
 from sklearn.metrics import cohen_kappa_score, f1_score
 
-MODEL = "gpt-4.1-mini"  # follows the labeling guide better than gpt-4o-mini (see labels/report.md)
-WORKERS = 8             # requests sent to the API at the same time
+load_dotenv()           # reads the API key, and LLM_PROVIDER if it is set, from the .env file
+
 MAX_CHARS = 4000        # longer descriptions (long crash logs) are cut, to keep the cost low
 GOLD_SIZE = 200         # how many CVEs the people label by hand
 SEED = 42               # fixes which CVEs end up in the gold sample
 
 GUIDE = Path("docs/labeling-guide.md")
 RAW = Path("data/raw.jsonl")                 # made by collect.py
-LLM_LABELS = Path("data/llm_labels.jsonl")   # not committed: it can be rebuilt with `python label.py llm`
 LABELS = Path("labels")                      # committed: the hand labels are work that cannot be redone by a script
 GOLD_CVES = LABELS / "gold_cves.jsonl"     # the CVEs people label, with their full text
 GOLD = LABELS / "gold.jsonl"
-REPORT = LABELS / "report.md"
+
+# The LLMs that can label. Both speak the OpenAI API, so the same `openai` package talks to both.
+PROVIDERS = {
+    "deepseek": {
+        "model": "deepseek-flash",           # DeepSeek V4.1 Flash; its cheapest model (deepseek-chat was retired)
+        "base_url": "https://api.deepseek.com",
+        "key": "DEEPSEEK_API_KEY",
+        "workers": 32,                       # DeepSeek allows 2,500 requests at once; 32 is plenty
+        "labels": Path("data/llm_labels_deepseek.jsonl"),
+        "report": LABELS / "report_deepseek.md",
+    },
+    "openai": {
+        "model": "gpt-4.1-mini",             # follows the labeling guide better than gpt-4o-mini (see labels/report.md)
+        "base_url": None,                    # the OpenAI default
+        "key": "OPENAI_API_KEY",
+        "workers": 8,
+        "labels": Path("data/llm_labels.jsonl"),
+        "report": LABELS / "report.md",
+    },
+}
+PROVIDER = os.environ.get("LLM_PROVIDER", "deepseek").lower()
+if PROVIDER not in PROVIDERS:
+    raise SystemExit(f"LLM_PROVIDER must be one of {', '.join(PROVIDERS)}, not {PROVIDER!r}")
+MODEL = PROVIDERS[PROVIDER]["model"]
+WORKERS = PROVIDERS[PROVIDER]["workers"]    # requests sent to the API at the same time
+LLM_LABELS = PROVIDERS[PROVIDER]["labels"]  # not committed: it can be rebuilt with `python label.py llm`
+REPORT = PROVIDERS[PROVIDER]["report"]
 TRAIN = Path("data/train.jsonl")             # for anyone who wants to train a model on the LLM labels
 VALIDATION = Path("data/validation.jsonl")
 VALIDATION_SHARE = 0.1
@@ -52,7 +82,8 @@ Impact = Literal["privilege-escalation", "memory-corruption", "information-leak"
 
 
 class Labels(BaseModel):
-    """The answer the LLM must give. The API forces the reply into exactly this shape, so it is always valid."""
+    """The answer the LLM must give. OpenAI forces the reply into exactly this shape; DeepSeek cannot, so its reply
+    is checked against it and asked again if it does not fit (see ask_deepseek)."""
     reason: str  # asked first, so the model explains before it decides; also helps us check its answers
     bug_type: BugType
     attacker: Attacker
@@ -95,27 +126,77 @@ def ids_in(path):
 # Command 1: the LLM labels every CVE
 # ---------------------------------------------------------------------------------------------------------------
 
-def ask_llm(client, cve):
-    """Send one CVE description to the LLM and return its labels as a record."""
+# DeepSeek has no way to force a JSON schema, only "some JSON". Its docs ask for the word "json" and an example in
+# the prompt, so this is added after the guide. The guide itself is still sent word for word.
+JSON_FORMAT = """
+
+## Answer format
+
+Answer with one JSON object and nothing else, with exactly these keys in this order:
+{"reason": "<one or two sentences: what in the description decided each label>", "bug_type": "<value>",
+ "attacker": "<value>", "impact": "<value>"}
+Use only the values listed in the tables above. Example:
+{"reason": "The text names out-of-bounds writes; a USB camera sends the frame descriptors; an out-of-bounds write
+corrupts memory and no privileges are mentioned.", "bug_type": "out-of-bounds", "attacker": "physical-device",
+ "impact": "memory-corruption"}
+"""
+
+
+def make_client():
+    """An API client for the chosen provider. It waits and retries by itself on network errors and rate limits."""
+    from openai import OpenAI
+    settings = PROVIDERS[PROVIDER]
+    key = os.environ.get(settings["key"])
+    if not key:
+        sys.exit(f"LLM_PROVIDER is {PROVIDER}: put {settings['key']}=... in the .env file (it is never committed).")
+    return OpenAI(api_key=key, base_url=settings["base_url"], max_retries=5)
+
+
+def ask_openai(client, description):
     reply = client.chat.completions.parse(
         model=MODEL,
         temperature=0,  # always pick the most likely answer, so a re-run gives (almost) the same labels
         messages=[{"role": "system", "content": GUIDE.read_text(encoding="utf-8")},
-                  {"role": "user", "content": cve["description"][:MAX_CHARS]}],
+                  {"role": "user", "content": description}],
         response_format=Labels,
     )
     labels = reply.choices[0].message.parsed
     if labels is None:  # the model refused to answer
         raise ValueError(reply.choices[0].message.refusal)
+    return labels
+
+
+def ask_deepseek(client, description, tries=3):
+    error = None
+    for attempt in range(tries):
+        reply = client.chat.completions.create(
+            model=MODEL,
+            # 0 = always the most likely answer. If that answer was not valid, asking again at 0 would most likely
+            # give the same invalid answer, so the retries allow a little variation.
+            temperature=0 if attempt == 0 else 0.5,
+            max_tokens=800,  # a reason and three labels need ~150; the limit only stops a runaway reply
+            response_format={"type": "json_object"},
+            extra_body={"thinking": {"type": "disabled"}},  # deepseek-flash thinks by default: slower, dearer,
+                                                            # and not needed to pick three labels
+            messages=[{"role": "system", "content": GUIDE.read_text(encoding="utf-8") + JSON_FORMAT},
+                      {"role": "user", "content": description}],
+        )
+        try:  # the docs warn the reply can be blank or cut off; both fail here and are asked again
+            return Labels.model_validate_json(reply.choices[0].message.content or "")
+        except ValidationError as invalid:
+            error = invalid
+    raise ValueError(f"no valid answer after {tries} tries: {error}")
+
+
+def ask_llm(client, cve):
+    """Send one CVE description to the LLM and return its labels as a record."""
+    ask = ask_deepseek if PROVIDER == "deepseek" else ask_openai
+    labels = ask(client, cve["description"][:MAX_CHARS])
     return {"id": cve["id"], **labels.model_dump(), "model": MODEL}
 
 
 def label_with_llm(limit=None, gold_only=False):
-    from dotenv import load_dotenv
-    from openai import OpenAI
-
-    load_dotenv()  # reads OPENAI_API_KEY from the .env file
-    client = OpenAI(max_retries=5)  # waits and retries by itself on network errors and rate limits
+    client = make_client()
 
     cves = gold_cves() if gold_only else read_jsonl(RAW)  # --gold: the same text the people saw
     done = ids_in(LLM_LABELS)
