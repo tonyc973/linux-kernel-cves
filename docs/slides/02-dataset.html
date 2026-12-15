@@ -391,7 +391,7 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
   <table style="margin-top:44px">
     <tr><th style="width:520px">Problema</th><th style="width:250px">Cât de des</th><th>Ce facem</th></tr>
     <tr><td>LLM-ul greșește câmpul <span class="mono" style="font-size:19px">attacker</span></td><td>43% din setul gold</td><td>reguli noi în ghid; diff-ul commit-ului ca informație în plus</td></tr>
-    <tr><td>Etichetele gold au fost propuse de un LLM, deci verificatorii pot fi influențați</td><td>toate cele 200</td><td>încă o persoană etichetează „orb” ~50 din cele 200</td></tr>
+    <tr><td>Opus 5.5 a fost asistent la stabilirea etichetelor gold, deci echipa poate fi influențată de propunerile lui</td><td>toate cele 200</td><td>încă o persoană etichetează „orb” (fără propunerile modelului) ~50 din cele 200</td></tr>
     <tr><td>Ghidul a fost ajustat pe același set pe care testăm</td><td>toate scorurile</td><td>scorurile sunt probabil puțin optimiste; un set separat pentru ajustări</td></tr>
     <tr><td>Setul gold e 85% kernel.org: acuratețea pe CVE-urile vechi nu e măsurată</td><td>~3.700 CVE-uri</td><td>un eșantion gold și din CVE-urile vechi</td></tr>
     <tr><td>Căutarea după „Linux kernel” prinde și alt software (ex. OP-TEE)</td><td>~0,5% din gold</td><td>filtrare după sursă și text</td></tr>
