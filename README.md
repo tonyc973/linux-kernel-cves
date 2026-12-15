@@ -95,5 +95,9 @@ library only) and [`web/index.html`](web/index.html) (the page).
 
 ## Credits
 
+The code (collection, labelling, report, agent and web demo) and the slides were written by the team
+with the assistance of Claude Code (Claude Opus 5.5). The team decided what to build, reviewed every
+change and ran the tests; the model proposed and wrote code on request.
+
 CVE records © The MITRE Corporation, used under the [CVE Program Terms of Use](https://www.cve.org/Legal/TermsOfUse).
 This product uses the NVD API but is not endorsed or certified by the NVD.
