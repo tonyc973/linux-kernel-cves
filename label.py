@@ -20,8 +20,10 @@ import json
 import os
 import random
 import sys
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from itertools import combinations
 from pathlib import Path
 from typing import Literal, get_args
@@ -51,6 +53,8 @@ PROVIDERS = {
         "workers": 32,                       # DeepSeek allows 2,500 requests at once; 32 is plenty
         "labels": Path("data/llm_labels_deepseek.jsonl"),
         "report": LABELS / "report_deepseek.md",
+        "prices": (0.006, 0.3, 1.2),         # dollars per million tokens at peak: cached input, other input, output.
+                                             # Off-peak is half. Checked on api-docs.deepseek.com in Dec 2026.
     },
     "openai": {
         "model": "gpt-4.1-mini",             # follows the labeling guide better than gpt-4o-mini (see labels/report.md)
@@ -59,6 +63,7 @@ PROVIDERS = {
         "workers": 8,
         "labels": Path("data/llm_labels.jsonl"),
         "report": LABELS / "report.md",
+        "prices": None,                      # not tracked here
     },
 }
 PROVIDER = os.environ.get("LLM_PROVIDER", "deepseek").lower()
@@ -152,22 +157,41 @@ def make_client():
     return OpenAI(api_key=key, base_url=settings["base_url"], max_retries=5)
 
 
-def ask_openai(client, description):
+def system_prompt():
+    """The same text, byte for byte, in every request: the API caches the start of a request, and a cached start
+    costs a fiftieth of the normal input price. The CVE description, which changes, always comes after it."""
+    guide = GUIDE.read_text(encoding="utf-8")
+    return guide + JSON_FORMAT if PROVIDER == "deepseek" else guide
+
+
+def tokens_used(reply):
+    """How many input tokens came from the cache, how many did not, and how many output tokens the reply cost."""
+    usage = getattr(reply, "usage", None)
+    if usage is None:
+        return Counter()
+    cached = getattr(usage, "prompt_cache_hit_tokens", None)  # DeepSeek's name for it
+    if cached is None:                                        # OpenAI's
+        cached = getattr(getattr(usage, "prompt_tokens_details", None), "cached_tokens", 0)
+    cached = cached or 0
+    return Counter(cached=cached, uncached=usage.prompt_tokens - cached, output=usage.completion_tokens)
+
+
+def ask_openai(client, description, system):
     reply = client.chat.completions.parse(
         model=MODEL,
         temperature=0,  # always pick the most likely answer, so a re-run gives (almost) the same labels
-        messages=[{"role": "system", "content": GUIDE.read_text(encoding="utf-8")},
+        messages=[{"role": "system", "content": system},
                   {"role": "user", "content": description}],
         response_format=Labels,
     )
     labels = reply.choices[0].message.parsed
     if labels is None:  # the model refused to answer
         raise ValueError(reply.choices[0].message.refusal)
-    return labels
+    return labels, tokens_used(reply)
 
 
-def ask_deepseek(client, description, tries=3):
-    error = None
+def ask_deepseek(client, description, system, tries=3):
+    error, used = None, Counter()
     for attempt in range(tries):
         reply = client.chat.completions.create(
             model=MODEL,
@@ -178,43 +202,77 @@ def ask_deepseek(client, description, tries=3):
             response_format={"type": "json_object"},
             extra_body={"thinking": {"type": "disabled"}},  # deepseek-flash thinks by default: slower, dearer,
                                                             # and not needed to pick three labels
-            messages=[{"role": "system", "content": GUIDE.read_text(encoding="utf-8") + JSON_FORMAT},
+            messages=[{"role": "system", "content": system},
                       {"role": "user", "content": description}],
         )
+        used += tokens_used(reply)
         try:  # the docs warn the reply can be blank or cut off; both fail here and are asked again
-            return Labels.model_validate_json(reply.choices[0].message.content or "")
+            return Labels.model_validate_json(reply.choices[0].message.content or ""), used
         except ValidationError as invalid:
             error = invalid
     raise ValueError(f"no valid answer after {tries} tries: {error}")
 
 
-def ask_llm(client, cve):
-    """Send one CVE description to the LLM and return its labels as a record."""
+def ask_llm(client, cve, system=None):
+    """Send one CVE description to the LLM. Returns its labels as a record, and the tokens it used."""
     ask = ask_deepseek if PROVIDER == "deepseek" else ask_openai
-    labels = ask(client, cve["description"][:MAX_CHARS])
-    return {"id": cve["id"], **labels.model_dump(), "model": MODEL}
+    labels, used = ask(client, cve["description"][:MAX_CHARS], system or system_prompt())
+    return {"id": cve["id"], **labels.model_dump(), "model": MODEL}, used
+
+
+def is_peak(now):
+    """DeepSeek's peak hours: 01-04 and 06-10 UTC, Monday to Friday (Chinese public holidays are not counted)."""
+    return now.weekday() < 5 and (1 <= now.hour < 4 or 6 <= now.hour < 10)
+
+
+def cost(used, prices, peak):
+    """Dollars for the tokens used, or None if the prices are not known."""
+    if not prices:
+        return None
+    rates = [price if peak else price / 2 for price in prices]
+    return sum(used[kind] * rate for kind, rate in zip(("cached", "uncached", "output"), rates)) / 1e6
 
 
 def label_with_llm(limit=None, gold_only=False):
     client = make_client()
+    system = system_prompt()  # read once, so every request starts with exactly the same text
 
     cves = gold_cves() if gold_only else read_jsonl(RAW)  # --gold: the same text the people saw
     done = ids_in(LLM_LABELS)
     todo = [cve for cve in cves if cve["id"] not in done][:limit]
     print(f"{len(done)} CVEs already labelled, {len(todo)} to go, with {MODEL}.")
 
-    failed = 0
-    with ThreadPoolExecutor(WORKERS) as pool:  # several requests at once: about an hour instead of six
-        jobs = {pool.submit(ask_llm, client, cve): cve["id"] for cve in todo}
-        for n, job in enumerate(as_completed(jobs), start=1):
-            try:
-                append_jsonl(LLM_LABELS, job.result())  # only this loop writes to the file, so no lock is needed
-            except Exception as error:
-                failed += 1
-                print(f"  {jobs[job]} failed ({error}); it will be retried on the next run")
-            if n % 100 == 0 or n == len(todo):
+    used, failed = Counter(), 0
+
+    def save(cve_id, job):
+        nonlocal used, failed
+        try:
+            record, tokens = job.result()
+            append_jsonl(LLM_LABELS, record)  # only the main thread writes to the file, so no lock is needed
+            used += tokens
+        except Exception as error:
+            failed += 1
+            print(f"  {cve_id} failed ({error}); it will be retried on the next run")
+
+    with ThreadPoolExecutor(WORKERS) as pool:  # several requests at once: minutes instead of hours
+        if todo:
+            # The cache only holds a prompt's start after one request has used it, and building it takes a few
+            # seconds. So one request goes first; the rest then find the guide already cached.
+            save(todo[0]["id"], pool.submit(ask_llm, client, todo[0], system))
+            time.sleep(5 if len(todo) > 1 else 0)
+        jobs = {pool.submit(ask_llm, client, cve, system): cve["id"] for cve in todo[1:]}
+        for n, job in enumerate(as_completed(jobs), start=2):
+            save(jobs[job], job)
+            if n % 1000 == 0 or n == len(todo):
                 print(f"  {n}/{len(todo)}")
     print(f"Done: {len(todo) - failed} labelled, {failed} failed -> {LLM_LABELS}")
+
+    total = used["cached"] + used["uncached"]
+    if total:
+        peak = is_peak(datetime.now(timezone.utc))
+        dollars = cost(used, PROVIDERS[PROVIDER]["prices"], peak)
+        print(f"Tokens: {total:,} input ({used['cached'] / total:.0%} from the cache), {used['output']:,} output"
+              + (f"; about ${dollars:.2f} at {'peak' if peak else 'off-peak'} prices" if dollars is not None else ""))
 
 
 # ---------------------------------------------------------------------------------------------------------------

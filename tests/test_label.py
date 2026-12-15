@@ -66,7 +66,8 @@ class FakeDeepSeek:
     def create(self, **request):
         self.requests.append(request)
         message = type("Message", (), {"content": self.replies.pop(0)})
-        return type("Reply", (), {"choices": [type("Choice", (), {"message": message})]})
+        usage = type("Usage", (), {"prompt_tokens": 100, "prompt_cache_hit_tokens": 90, "completion_tokens": 20})
+        return type("Reply", (), {"choices": [type("Choice", (), {"message": message})], "usage": usage})
 
 
 GOOD = '{"reason": "r", "bug_type": "race", "attacker": "remote", "impact": "none"}'
@@ -75,7 +76,8 @@ GOOD = '{"reason": "r", "bug_type": "race", "attacker": "remote", "impact": "non
 def test_deepseek_reply_is_checked_and_asked_again(monkeypatch):
     monkeypatch.setattr(label, "PROVIDER", "deepseek")
     client = FakeDeepSeek("   ", '{"reason": "r", "bug_type": "typo"}', GOOD)  # blank, then invalid, then fine
-    record = label.ask_llm(client, {"id": "CVE-1", "description": "text"})
+    record, used = label.ask_llm(client, {"id": "CVE-1", "description": "text"})
+    assert used == {"cached": 270, "uncached": 30, "output": 60}  # all three tries are counted
     assert record == {"id": "CVE-1", "reason": "r", "bug_type": "race", "attacker": "remote", "impact": "none",
                       "model": label.MODEL}
     first = client.requests[0]
@@ -96,3 +98,24 @@ def test_each_provider_keeps_its_own_labels_and_report():
     files = [(p["labels"], p["report"]) for p in label.PROVIDERS.values()]
     assert len(set(files)) == len(files)
     assert label.PROVIDERS["openai"]["labels"].name == "llm_labels.jsonl"  # the gpt-4.1-mini labels made so far
+
+
+def test_peak_hours_and_cost():
+    from datetime import datetime
+    assert label.is_peak(datetime(2026, 12, 16, 7))       # Wednesday 07:00 UTC
+    assert not label.is_peak(datetime(2026, 12, 16, 13))  # Wednesday 13:00 UTC
+    assert not label.is_peak(datetime(2026, 12, 19, 7))   # Saturday
+    used = {"cached": 2_000_000, "uncached": 1_000_000, "output": 1_000_000}
+    assert label.cost(used, (0.006, 0.3, 1.2), peak=True) == 0.006 * 2 + 0.3 + 1.2
+    assert label.cost(used, (0.006, 0.3, 1.2), peak=False) == (0.006 * 2 + 0.3 + 1.2) / 2
+    assert label.cost(used, None, peak=True) is None
+
+
+def test_every_request_starts_with_the_same_text(monkeypatch):
+    monkeypatch.setattr(label, "PROVIDER", "deepseek")
+    client = FakeDeepSeek(GOOD, GOOD)
+    label.ask_llm(client, {"id": "CVE-1", "description": "one"})
+    label.ask_llm(client, {"id": "CVE-2", "description": "two"})
+    first, second = (r["messages"] for r in client.requests)
+    assert first[0] == second[0]                       # the cached part is identical
+    assert first[1]["content"] != second[1]["content"]  # only the description, at the end, changes
