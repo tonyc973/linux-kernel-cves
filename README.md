@@ -36,17 +36,59 @@ python label.py split              # train/validation files for training a model
 
 ## Ask questions about the data
 
-A small demo of tool calling: the LLM searches our CVEs with two tools (`search_cves`, `get_cve`) and answers in
-plain English. It needs `data/` (made by `collect.py` and `label.py llm`) and the same `.env` key. Each question costs
-less than a cent.
+A small demo of tool calling: you ask a question in plain English, and an LLM (gpt-4o-mini) answers it by searching
+our 24,455 labelled CVEs with two tools. Each question costs less than a cent.
+
+![The agent answers a question; each step can be opened](docs/img/agent-answer.png)
+
+### How it works
+
+The CVEs do not fit in a prompt, so the model never reads them all. It only decides **which tool to call, with
+which filters**. Our code runs the tool on the local files and sends the result back. This repeats until the model
+has enough to answer.
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant P as Web page
+    participant A as server.py + agent.py
+    participant M as gpt-4o-mini
+    participant D as Our data (24,455 CVEs)
+    U->>P: question
+    P->>A: GET /ask?q=...
+    loop until the model answers
+        A->>M: question + tool results so far
+        M-->>A: tool call: name, arguments, why
+        A->>D: run the tool
+        D-->>A: result (JSON)
+        A-->>P: events: thinking, tool call, tool result
+    end
+    M-->>A: final answer
+    A-->>P: event: answer
+```
+
+| tool | what the model can ask | what it gets back |
+|---|---|---|
+| `search_cves` | filters: a word in the text, `bug_type`, `attacker`, `impact`, year, exploited (CISA), max NVD CVSS; optionally counts by a field | how many CVEs match, the newest ones, and the counts |
+| `get_cve` | one CVE ID | the full record: description, labels, scores, links to the fix commits |
+
+Every tool call also has a `why`: one sentence in which the model says what it looks up. The page shows it as
+"Thinking". The page gets each step the moment it happens, through Server-Sent Events, so you can watch the loop
+work. Click a tool step to see the exact request and response:
+
+![A tool step opened: the filters the model chose and the result it got](docs/img/agent-tool-call.png)
+
+### Run it
+
+It needs `data/` (made by `collect.py` and `label.py llm`) and the OpenAI key in `.env`.
 
 ```bash
-python server.py    # a web page at http://localhost:8000 that shows every model and tool call live
+python server.py    # then open http://localhost:8000
 python agent.py "Explain CVE-2024-53104 and give me its fix commits."    # the same, in the terminal
 ```
 
-The agent uses gpt-4o-mini, which is cheap and good enough to choose tools and filters. The page receives each step
-as it happens through Server-Sent Events (`server.py` uses only the Python standard library).
+The code is short: [`agent.py`](agent.py) (tools and loop), [`server.py`](server.py) (web server, Python standard
+library only) and [`web/index.html`](web/index.html) (the page).
 
 ## Credits
 
