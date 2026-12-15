@@ -88,6 +88,11 @@ python agent.py "Explain CVE-2024-53104 and give me its fix commits."    # the s
 The code is short: [`agent.py`](agent.py) (tools and loop), [`server.py`](server.py) (web server, Python standard
 library only) and [`web/index.html`](web/index.html) (the page).
 
+## Presentations
+
+- [01 — Proposal](docs/slides/01-propunere.pdf): what data we want and why.
+- [02 — Dataset](docs/slides/02-dataset.pdf): what we built and what we learned. The source is [02-dataset.html](docs/slides/02-dataset.html).
+
 ## Credits
 
 CVE records © The MITRE Corporation, used under the [CVE Program Terms of Use](https://www.cve.org/Legal/TermsOfUse).

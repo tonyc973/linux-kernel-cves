@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>CVE-urile kernelului Linux, etichetate pentru triere: setul de date</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  @page { size: 1440px 810px; margin: 0; }
+  :root { --ink: #161616; --muted: #6f6f6f; --faint: #a8a8a8; --rule: #e0e0e0; --panel: #f0f0f0; --hi: #ffe04b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #ddd; }
+  body { font: 400 22px/1.45 "IBM Plex Sans", sans-serif; color: var(--ink);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1440px; height: 810px; background: #fff; position: relative; overflow: hidden;
+           padding: 84px 96px 70px; margin: 0 auto 24px; page-break-after: always; break-after: page; }
+  @media print { html, body { background: #fff; } .slide { margin: 0; } }
+  .num { position: absolute; right: 80px; bottom: 44px; font-size: 15px; color: var(--muted); }
+  h1, h2 { font-family: "IBM Plex Sans Condensed", sans-serif; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+  h1 { font-size: 92px; line-height: 0.98; }
+  h2 { font-size: 50px; line-height: 1.08; max-width: 1180px; }
+  .kicker { font-family: "IBM Plex Sans Condensed"; font-weight: 600; font-size: 28px; color: var(--muted); margin-bottom: 18px; }
+  .lead { font-size: 30px; color: var(--muted); margin-top: 18px; }
+  .mono { font-family: "IBM Plex Mono", monospace; }
+  .muted { color: var(--muted); }
+  .small { font-size: 17px; color: var(--muted); line-height: 1.4; }
+  .hi { background: var(--hi); padding: 0 4px; }
+  b, strong { font-weight: 600; }
+  .row { display: flex; gap: 64px; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-weight: 500; font-size: 17px; color: var(--muted); padding: 0 16px 12px 0; border-bottom: 2px solid var(--ink); }
+  td { padding: 15px 16px 15px 0; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 21px; }
+  .tag { font-family: "IBM Plex Mono"; font-size: 15px; padding: 2px 8px; border: 1px solid var(--rule); border-radius: 4px; white-space: nowrap; }
+  .check { display: inline-block; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff;
+           text-align: center; line-height: 30px; font-size: 17px; font-weight: 600; }
+  .panel { background: var(--panel); padding: 40px; }
+  pre { font-family: "IBM Plex Mono"; font-size: 18px; line-height: 1.6; margin: 0; white-space: pre-wrap; }
+  .facts td:first-child { font-size: 17px; color: var(--muted); width: 190px; padding-top: 18px; }
+  /* bars */
+  .hbar { display: grid; grid-template-columns: 230px 1fr 90px; align-items: center; gap: 16px; margin: 10px 0; font-size: 19px; }
+  .hbar .track { height: 34px; position: relative; }
+  .hbar .fill { height: 100%; background: var(--ink); border-radius: 0 4px 4px 0; }
+  .hbar .fill.y { background: var(--hi); border: 1px solid #e5c63a; }
+  .hbar .val { font-family: "IBM Plex Mono"; font-weight: 600; }
+  .label-mono { font-family: "IBM Plex Mono"; font-size: 17px; }
+</style>
+</head>
+<body>
+
+<!-- 1 ---------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h1 style="margin-top:6px">CVE-urile kernelului Linux,<br>etichetate pentru triere</h1>
+  <div class="lead">Setul de date, etichetele și ce am aflat din ele</div>
+  <div style="position:absolute; left:96px; right:96px; top:440px; border-top:2px solid var(--ink); padding-top:22px">
+    <table class="mono" style="font-size:16px">
+      <tr><td style="color:var(--faint);border:0;padding:5px 24px 5px 0;font-size:16px;white-space:nowrap">CVE-2026-98077</td><td style="border:0;padding:5px 0;font-size:16px">netfilter: nf_conntrack_sip: fix OOB read in sip_skip_whitespace()</td><td style="border:0;padding:5px 0 5px 24px;font-size:15px;text-align:right;white-space:nowrap" class="muted">out-of-bounds · remote · information-leak</td></tr>
+      <tr><td style="color:var(--faint);border:0;padding:5px 24px 5px 0;font-size:16px;white-space:nowrap">CVE-2026-80994</td><td style="border:0;padding:5px 0;font-size:16px">net: openvswitch: fix flow mask use-after-free on flow deletion</td><td style="border:0;padding:5px 0 5px 24px;font-size:15px;text-align:right;white-space:nowrap" class="muted">use-after-free · local-unprivileged · memory-corruption</td></tr>
+      <tr><td style="color:var(--faint);border:0;padding:5px 24px 5px 0;font-size:16px;white-space:nowrap">CVE-2026-72191</td><td style="border:0;padding:5px 0;font-size:16px">ntfs3: validate split-point offset in indx_insert_into_buffer</td><td style="border:0;padding:5px 0 5px 24px;font-size:15px;text-align:right;white-space:nowrap" class="muted">out-of-bounds · physical-device · memory-corruption</td></tr>
+      <tr><td style="color:var(--faint);border:0;padding:5px 24px 5px 0;font-size:16px;white-space:nowrap">CVE-2026-53391</td><td style="border:0;padding:5px 0;font-size:16px">NFSv4/pNFS: reject zero-length r_addr in nfs4_decode_mp_ds_addr</td><td style="border:0;padding:5px 0 5px 24px;font-size:15px;text-align:right;white-space:nowrap" class="muted">null-pointer · remote · denial-of-service</td></tr>
+      <tr><td style="color:var(--faint);border:0;padding:5px 24px 5px 0;font-size:16px;white-space:nowrap">CVE-2026-31714</td><td style="border:0;padding:5px 0;font-size:16px">f2fs: fix to avoid memory leak in f2fs_rename()</td><td style="border:0;padding:5px 0 5px 24px;font-size:15px;text-align:right;white-space:nowrap" class="muted">memory-leak · local-unprivileged · denial-of-service</td></tr>
+          </table>
+  </div>
+</section>
+
+<!-- 2 ---------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>În prima prezentare am promis patru pași.<br>I-am făcut pe toți.</h2>
+  <table style="margin-top:52px">
+    <tr><th style="width:56px"></th><th style="width:520px">Ce am promis</th><th>Ce am obținut</th></tr>
+    <tr><td><span class="check">✓</span></td><td>Un LLM propune cele trei etichete pentru tot setul</td><td><b>24.455 de CVE-uri</b> etichetate cu gpt-4.1-mini, fără niciun eșec</td></tr>
+    <tr><td><span class="check">✓</span></td><td>Etichetăm manual un eșantion aleator și măsurăm acordul</td><td><b>200 de CVE-uri gold</b>; kappa 0,85 la bug_type, 0,36 la attacker, 0,74 la impact</td></tr>
+    <tr><td><span class="check">✓</span></td><td>Comparăm ordonarea noastră cu CVSS pe CVE-urile exploatate</td><td>Pe CVE-urile kernel.org, etichetele găsesc <b>21 din 31</b> exploatate; un scor NVD ≥ 7.0 găsește 8</td></tr>
+    <tr><td><span class="check">✓</span></td><td>Construim agentul care răspunde la întrebări despre set</td><td><b>Tool calling</b> cu două tool-uri; fiecare pas se vede live în pagină</td></tr>
+  </table>
+  <div class="num">2</div>
+</section>
+
+<!-- 3 ---------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>Între cele două prezentări, setul a crescut cu 2.647 de CVE-uri</h2>
+  <div class="row" style="margin-top:56px">
+    <div style="width:430px; padding-top:40px">
+      <div style="font-family:'IBM Plex Sans Condensed';font-weight:600;font-size:30px;line-height:1.25">Instantaneu nou, 6 decembrie 2026: 24.455 de CVE-uri, dintre care 20.692 emise de kernel.org.</div>
+      <p style="font-size:22px;margin-top:26px">Am rulat din nou același <span class="mono" style="font-size:19px">collect.py</span>. Pe 27 octombrie erau 21.808.</p>
+      <p class="small" style="margin-top:30px">CVE-uri din NVD care menționează „Linux kernel”, numărate după anul publicării. 2026: până pe 5 decembrie.</p>
+    </div>
+    <svg width="780" height="470" viewBox="0 0 780 470" style="margin-left:20px" font-family="IBM Plex Mono">
+      <line x1="0" y1="420" x2="780" y2="420" stroke="#161616" stroke-width="2"/>
+      <!-- scale: 10755 -> 340px -->
+      <rect x="40"  y="282" width="180" height="138" fill="#161616"/>
+      <rect x="290" y="240" width="180" height="180" fill="#161616"/>
+      <rect x="540" y="80"  width="180" height="340" fill="#ffe04b" stroke="#e5c63a"/>
+      <rect x="540" y="164" width="180" height="2" fill="#161616" opacity=".55"/>
+      <text x="130" y="268" text-anchor="middle" font-size="30" font-weight="600">4.368</text>
+      <text x="380" y="226" text-anchor="middle" font-size="30" font-weight="600">5.699</text>
+      <text x="630" y="66"  text-anchor="middle" font-size="30" font-weight="600">10.755</text>
+      <text x="530" y="160" text-anchor="end" font-size="15" fill="#6f6f6f">8.108 pe 27 oct.</text>
+      <text x="130" y="455" text-anchor="middle" font-size="20">2024</text>
+      <text x="380" y="455" text-anchor="middle" font-size="20">2025</text>
+      <text x="630" y="455" text-anchor="middle" font-size="20">2026</text>
+    </svg>
+  </div>
+  <div class="num">3</div>
+</section>
+
+<!-- 4 ---------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>De la NVD la etichete verificate, cu câteva comenzi</h2>
+  <svg width="1248" height="470" viewBox="0 0 1248 470" style="margin-top:44px" font-family="IBM Plex Sans">
+    <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#161616"/></marker></defs>
+    <!-- main row -->
+    <g font-size="19">
+      <rect x="0" y="40" width="250" height="120" fill="#f0f0f0"/>
+      <text x="20" y="80" font-family="IBM Plex Mono" font-weight="600" font-size="19">collect.py</text>
+      <text x="20" y="110" fill="#6f6f6f">descarcă din NVD,</text><text x="20" y="136" fill="#6f6f6f">maschează emailurile</text>
+
+      <rect x="330" y="40" width="250" height="120" fill="#f0f0f0"/>
+      <text x="350" y="80" font-family="IBM Plex Mono" font-weight="600">label.py llm</text>
+      <text x="350" y="110" fill="#6f6f6f">gpt-4.1-mini, ghidul</text><text x="350" y="136" fill="#6f6f6f">ca prompt</text>
+
+      <rect x="660" y="40" width="250" height="120" fill="#f0f0f0"/>
+      <text x="680" y="80" font-family="IBM Plex Mono" font-weight="600">label.py report</text>
+      <text x="680" y="110" fill="#6f6f6f">kappa și macro-F1,</text><text x="680" y="136" fill="#6f6f6f">câmp cu câmp</text>
+
+      <rect x="990" y="40" width="258" height="120" fill="#f0f0f0"/>
+      <text x="1010" y="80" font-family="IBM Plex Mono" font-weight="600">label.py split</text>
+      <text x="1010" y="110" fill="#6f6f6f">train / validation;</text><text x="1010" y="136" fill="#6f6f6f">testul = setul gold</text>
+    </g>
+    <g stroke="#161616" stroke-width="2" marker-end="url(#a)">
+      <line x1="252" y1="100" x2="326" y2="100"/><line x1="582" y1="100" x2="656" y2="100"/><line x1="912" y1="100" x2="986" y2="100"/>
+    </g>
+    <!-- gold branch -->
+    <g font-size="19">
+      <rect x="330" y="270" width="250" height="120" fill="#fff" stroke="#161616" stroke-width="2"/>
+      <text x="350" y="310" font-weight="600">200 de CVE-uri gold</text>
+      <text x="350" y="340" fill="#6f6f6f">alese aleator; echipa</text><text x="350" y="366" fill="#6f6f6f">decide etichetele</text>
+      <rect x="990" y="270" width="258" height="120" fill="#fff" stroke="#161616" stroke-width="2"/>
+      <text x="1010" y="310" font-family="IBM Plex Mono" font-weight="600">agent.py</text>
+      <text x="1010" y="340" fill="#6f6f6f">întrebări despre setul</text><text x="1010" y="366" fill="#6f6f6f">etichetat (tool calling)</text>
+    </g>
+    <g stroke="#161616" stroke-width="2" fill="none" marker-end="url(#a)">
+      <path d="M125,162 L125,330 L326,330"/>
+      <path d="M582,330 L785,330 L785,164"/>
+      <path d="M1119,162 L1119,266"/>
+    </g>
+    <text x="0" y="450" font-size="17" fill="#6f6f6f">Totul rulează local, în Python. Fișierele mari (data/) nu sunt pe GitHub: se refac cu aceste comenzi.</text>
+  </svg>
+  <div class="num">4</div>
+</section>
+
+<!-- 5 ---------------------------------------------------------------------------------------------- -->
+<section class="slide" style="padding:0">
+  <div style="display:flex;height:100%">
+    <div style="width:560px;padding:84px 40px 70px 96px">
+      <h2 style="font-size:50px">Oamenii și LLM-ul urmează același ghid</h2>
+      <p style="margin-top:34px">Ghidul de etichetare e trimis LLM-ului <b>cuvânt cu cuvânt</b>, ca prompt. Așa comparația dintre noi și model e corectă: amândoi aplicăm aceleași reguli.</p>
+      <p class="small" style="margin-top:28px"><span class="mono">docs/labeling-guide.md</span>: valorile fiecărui câmp, reguli pentru cazurile grele, trei exemple lucrate.</p>
+    </div>
+    <div class="panel" style="flex:1;padding:96px 72px">
+      <div class="small" style="margin-bottom:22px">Patru reguli din ghid</div>
+      <div style="font-size:24px;line-height:1.45">
+        <p style="margin:0 0 26px">Citești <b>doar descrierea</b>. Nu CWE-ul și nu CVSS-ul: sunt adesea greșite.</p>
+        <p style="margin:0 0 26px">Dacă textul nu spune cine declanșează bug-ul, alegi <span class="mono hi" style="font-size:21px">unclear</span>. Nu ghicești.</p>
+        <p style="margin:0 0 26px"><span class="mono" style="font-size:21px">rmmod</span>, debugfs, mount, kexec cer root, deci sunt <span class="mono" style="font-size:21px">local-privileged</span>.</p>
+        <p style="margin:0">Un use-after-free e <span class="mono" style="font-size:21px">memory-corruption</span>, chiar dacă descrierea arată doar un crash.</p>
+      </div>
+    </div>
+  </div>
+  <div class="num">5</div>
+</section>
+
+<!-- 6 ---------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>200 de CVE-uri alese aleator sunt etichetele noastre de referință</h2>
+  <div class="row" style="margin-top:50px">
+    <div style="width:470px">
+      <p style="margin-top:0">Etichetele finale le-a decis <b>echipa</b>, cu asistența Claude Code (Claude Opus 5.5): modelul a propus o etichetă și un motiv pentru fiecare CVE, iar noi le-am verificat față de ghid.</p>
+      <p class="small" style="margin-top:26px">Eșantionul e salvat cu tot textul în <span class="mono">labels/gold_cves.jsonl</span>, deci rămâne același chiar dacă NVD se schimbă.</p>
+    </div>
+    <div style="flex:1">
+      <div class="small" style="margin-bottom:14px">attacker în setul gold (200 de CVE-uri)</div>
+      <div class="hbar"><span class="label-mono">unclear</span><div class="track"><div class="fill y" style="width:100%"></div></div><span class="val">91</span></div>
+      <div class="hbar"><span class="label-mono">local-unprivileged</span><div class="track"><div class="fill" style="width:52.7%"></div></div><span class="val">48</span></div>
+      <div class="hbar"><span class="label-mono">local-privileged</span><div class="track"><div class="fill" style="width:41.8%"></div></div><span class="val">38</span></div>
+      <div class="hbar"><span class="label-mono">remote</span><div class="track"><div class="fill" style="width:15.4%"></div></div><span class="val">14</span></div>
+      <div class="hbar"><span class="label-mono">physical-device</span><div class="track"><div class="fill" style="width:9.9%"></div></div><span class="val">9</span></div>
+      <p style="margin-top:28px;font-family:'IBM Plex Sans Condensed';font-weight:600;font-size:28px">Aproape jumătate din descrieri nu spun cine poate declanșa bug-ul.</p>
+    </div>
+  </div>
+  <div class="num">6</div>
+</section>
+
+<!-- 7 ---------------------------------------------------------------------------------------------- -->
+<section class="slide" style="padding:0">
+  <div style="display:flex;height:100%">
+    <div style="width:700px;padding:84px 48px 70px 96px">
+      <h2 style="font-size:50px">Tot setul, etichetat de <span style="white-space:nowrap">gpt-4.1-mini</span></h2>
+      <table class="facts" style="margin-top:34px">
+        <tr><td>Promptul</td><td>ghidul de etichetare și o singură descriere</td></tr>
+        <tr><td>Răspunsul</td><td>forțat în valorile permise (structured outputs): modelul nu poate inventa o etichetă</td></tr>
+        <tr><td>Ordinea</td><td>întâi motivul (<span class="mono" style="font-size:18px">reason</span>), apoi etichetele</td></tr>
+        <tr><td>Reproductibil</td><td>temperature 0; poate fi oprit oricând și continuă de unde a rămas</td></tr>
+        <tr><td>Alegerea modelului</td><td>gpt-4o-mini a fost mai slab pe setul gold și l-am abandonat</td></tr>
+      </table>
+    </div>
+    <div class="panel" style="flex:1;padding:96px 56px">
+<pre><span class="muted">class</span> Labels(BaseModel):
+    reason: str
+    bug_type: BugType
+    attacker: Attacker
+    impact: Impact
+
+<span class="muted">$ python label.py llm</span>
+200 CVEs already labelled,
+22255 to go, with gpt-4.1-mini.
+…
+Done: 22255 labelled, <span class="hi">0 failed</span></pre>
+    </div>
+  </div>
+  <div class="num">7</div>
+</section>
+
+<!-- 8 ---------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>LLM-ul recunoaște bine tipul de bug și impactul, dar nu și atacatorul</h2>
+  <div class="row" style="margin-top:46px">
+    <svg width="700" height="440" viewBox="0 0 700 440" font-family="IBM Plex Mono">
+      <!-- scale: kappa 1.0 -> 360px, baseline y=380 -->
+      <line x1="0" y1="380" x2="700" y2="380" stroke="#161616" stroke-width="2"/>
+      <line x1="0" y1="164" x2="700" y2="164" stroke="#6f6f6f" stroke-width="1.5" stroke-dasharray="5 6"/>
+      <text x="700" y="152" text-anchor="end" font-size="15" fill="#6f6f6f" font-family="IBM Plex Sans">0,6: acord substanțial</text>
+      <rect x="40"  y="74"  width="160" height="306" fill="#161616"/>
+      <rect x="270" y="114" width="160" height="266" fill="#161616"/>
+      <rect x="500" y="250" width="160" height="130" fill="#ffe04b" stroke="#e5c63a"/>
+      <text x="120" y="58"  text-anchor="middle" font-size="32" font-weight="600">0,85</text>
+      <text x="350" y="98"  text-anchor="middle" font-size="32" font-weight="600">0,74</text>
+      <text x="580" y="234" text-anchor="middle" font-size="32" font-weight="600">0,36</text>
+      <text x="120" y="412" text-anchor="middle" font-size="20">bug_type</text>
+      <text x="350" y="412" text-anchor="middle" font-size="20">impact</text>
+      <text x="580" y="412" text-anchor="middle" font-size="20">attacker</text>
+    </svg>
+    <div style="flex:1;padding-top:10px">
+      <div class="small">Cohen's kappa: acordul cu setul gold, corectat pentru potrivirile din noroc. 1 = perfect, 0 = nu e mai bun decât norocul.</div>
+      <table style="margin-top:30px">
+        <tr><th></th><th>bug_type</th><th>impact</th><th>attacker</th></tr>
+        <tr><td style="font-size:18px">gpt-4o-mini</td><td class="mono" style="font-size:19px">0,76</td><td class="mono" style="font-size:19px">0,50</td><td class="mono" style="font-size:19px">0,25</td></tr>
+        <tr><td style="font-size:18px"><b>gpt-4.1-mini</b></td><td class="mono" style="font-size:19px"><b>0,85</b></td><td class="mono" style="font-size:19px"><b>0,74</b></td><td class="mono" style="font-size:19px"><b>0,36</b></td></tr>
+        <tr><td style="font-size:18px">acuratețe</td><td class="mono" style="font-size:19px">88%</td><td class="mono" style="font-size:19px">82%</td><td class="mono" style="font-size:19px">57%</td></tr>
+      </table>
+      <p class="small" style="margin-top:24px">Pe același ghid, cu aceleași 200 de CVE-uri. Fiecare greșeală, cu motivul modelului: <span class="mono">labels/report.md</span>.</p>
+    </div>
+  </div>
+  <div class="num">8</div>
+</section>
+
+<!-- 9 ---------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>La atacator, textul rareori spune răspunsul, iar modelul greșește în ambele direcții</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:44px">
+    <div class="panel" style="padding:30px">
+      <div class="mono muted" style="font-size:16px">CVE-2023-53514</div>
+      <p class="mono" style="font-size:16px;line-height:1.55;margin:16px 0 22px">gpu: host1x: Fix memory leak of device names … need be freed before <span class="hi">module unloading</span></p>
+      <div style="font-size:18px">Noi: <span class="mono">local-privileged</span><br>LLM: <span class="mono">unclear</span></div>
+      <p class="small" style="margin-top:14px">Doar root poate descărca un modul. Modelul nu face legătura.</p>
+    </div>
+    <div class="panel" style="padding:30px">
+      <div class="mono muted" style="font-size:16px">CVE-2018-11836</div>
+      <p class="mono" style="font-size:16px;line-height:1.55;margin:16px 0 22px">improper length check can lead to out-of-bounds access in <span class="hi">WLAN function</span>.</p>
+      <div style="font-size:18px">Noi: <span class="mono">unclear</span><br>LLM: <span class="mono">remote</span></div>
+      <p class="small" style="margin-top:14px">„WLAN înseamnă pachete din rețea”: o presupunere, textul nu o spune.</p>
+    </div>
+    <div class="panel" style="padding:30px">
+      <div class="mono muted" style="font-size:16px">CVE-2021-47089</div>
+      <p class="mono" style="font-size:16px;line-height:1.55;margin:16px 0 22px">kfence: fix memory leak when <span class="hi">cat kfence objects</span></p>
+      <div style="font-size:18px">Noi: <span class="mono">local-privileged</span><br>LLM: <span class="mono">local-unprivileged</span></div>
+      <p class="small" style="margin-top:14px">„Oricine poate rula cat.” Dar fișierele de debug sunt doar pentru root.</p>
+    </div>
+  </div>
+  <p style="margin-top:34px;font-size:21px">Cea mai frecventă greșeală: noi <span class="mono" style="font-size:19px">local-privileged</span>, modelul <span class="mono" style="font-size:19px">unclear</span>, în 23 din 200 de cazuri.</p>
+  <div class="num">9</div>
+</section>
+
+<!-- 10 --------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>Pe tot setul, jumătate din CVE-uri nu spun cine le poate declanșa</h2>
+  <div class="small" style="margin-top:14px">Etichetele gpt-4.1-mini pe toate cele 24.455 de CVE-uri, în procente</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:56px;margin-top:40px">
+    <div>
+      <div class="mono" style="font-weight:600;font-size:20px;margin-bottom:12px">bug_type</div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">use-after-free</span><div class="track" style="height:26px"><div class="fill" style="width:100%"></div></div><span class="val">19</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">other</span><div class="track" style="height:26px"><div class="fill" style="width:89%"></div></div><span class="val">17</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">out-of-bounds</span><div class="track" style="height:26px"><div class="fill" style="width:79%"></div></div><span class="val">15</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">null-pointer</span><div class="track" style="height:26px"><div class="fill" style="width:79%"></div></div><span class="val">15</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">memory-leak</span><div class="track" style="height:26px"><div class="fill" style="width:58%"></div></div><span class="val">11</span></div>
+      <div class="small" style="font-size:15px;margin-top:8px">celelalte 5 valori: 23% împreună</div>
+    </div>
+    <div>
+      <div class="mono" style="font-weight:600;font-size:20px;margin-bottom:12px">attacker</div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">unclear</span><div class="track" style="height:26px"><div class="fill y" style="width:100%"></div></div><span class="val">53</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">local-unpriv.</span><div class="track" style="height:26px"><div class="fill" style="width:55%"></div></div><span class="val">29</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">local-priv.</span><div class="track" style="height:26px"><div class="fill" style="width:13%"></div></div><span class="val">7</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">physical-dev.</span><div class="track" style="height:26px"><div class="fill" style="width:13%"></div></div><span class="val">7</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">remote</span><div class="track" style="height:26px"><div class="fill" style="width:8%"></div></div><span class="val">4</span></div>
+    </div>
+    <div>
+      <div class="mono" style="font-weight:600;font-size:20px;margin-bottom:12px">impact</div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">denial-of-serv.</span><div class="track" style="height:26px"><div class="fill" style="width:100%"></div></div><span class="val">48</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">memory-corr.</span><div class="track" style="height:26px"><div class="fill" style="width:56%"></div></div><span class="val">27</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">unclear</span><div class="track" style="height:26px"><div class="fill" style="width:25%"></div></div><span class="val">12</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">info-leak</span><div class="track" style="height:26px"><div class="fill" style="width:13%"></div></div><span class="val">6</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">privilege-esc.</span><div class="track" style="height:26px"><div class="fill" style="width:8%"></div></div><span class="val">4</span></div>
+      <div class="hbar" style="grid-template-columns:150px 1fr 46px;font-size:16px"><span class="label-mono" style="font-size:15px">none</span><div class="track" style="height:26px"><div class="fill" style="width:6%"></div></div><span class="val">3</span></div>
+    </div>
+  </div>
+  <p style="margin-top:34px;font-size:21px">Un sfert din CVE-uri pot corupe memoria kernelului. Aici CVSS-ul nu ajută: le dă aproape tuturor 5.5 sau 7.8.</p>
+  <div class="num">10</div>
+</section>
+
+<!-- 11 --------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>Etichetele găsesc CVE-urile exploatate mai bine decât scorul CVSS</h2>
+  <div class="small" style="margin-top:14px">CVE-urile emise de kernel.org și evaluate de CISA: 9.706. Dintre ele, 31 sunt exploatate (activ sau cu proof of concept public). Un pătrat = un CVE exploatat.</div>
+  <div style="margin-top:50px">
+    <div style="display:grid;grid-template-columns:360px 1fr 120px;align-items:center;gap:24px">
+      <div><b>Etichetele noastre</b><div class="small">impact = privilege-escalation sau memory-corruption (2.858 de CVE-uri)</div></div>
+      <div id="dots1" style="display:flex;gap:5px"></div>
+      <div class="mono" style="font-size:30px;font-weight:600">21<span class="muted" style="font-size:20px"> / 31</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:360px 1fr 120px;align-items:center;gap:24px;margin-top:40px">
+      <div><b>Scorul NVD</b><div class="small">CVSS ≥ 7.0 (1.722 de CVE-uri)</div></div>
+      <div id="dots2" style="display:flex;gap:5px"></div>
+      <div class="mono" style="font-size:30px;font-weight:600">8<span class="muted" style="font-size:20px"> / 31</span></div>
+    </div>
+  </div>
+  <div style="margin-top:56px;border-top:1px solid var(--rule);padding-top:22px;display:flex;gap:56px">
+    <p style="margin:0;flex:1;font-size:20px">Și pe dos: <b>23 din cele 106</b> CVE-uri exploatate din tot setul au de la NVD un scor de cel mult 5.5.</p>
+    <p class="small" style="margin:0;flex:1">Pe CVE-urile vechi (MITRE, Red Hat) etichetele par și mai bune, dar acolo descrierea spune adesea direct „gain privileges”. Ca să nu ne păcălim, comparăm doar pe CVE-urile kernel.org.</p>
+  </div>
+  <script>
+    for (const [id, n] of [["dots1", 21], ["dots2", 8]]) {
+      const box = document.getElementById(id);
+      for (let i = 0; i < 31; i++) {
+        const d = document.createElement("span");
+        d.style.cssText = "width:16px;height:16px;flex:none;border-radius:3px;display:inline-block;" +
+          (i < n ? "background:#161616" : "border:2px solid #c6c6c6");
+        box.appendChild(d);
+      }
+    }
+  </script>
+  <div class="num">11</div>
+</section>
+
+<!-- 12 --------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>Setul vine împărțit, iar testul e cel verificat de noi</h2>
+  <table style="margin-top:52px">
+    <tr><th style="width:240px">Split</th><th style="width:220px">CVE-uri</th><th>Etichete</th></tr>
+    <tr><td><b>Train</b></td><td class="mono">21.830</td><td>gpt-4.1-mini</td></tr>
+    <tr><td><b>Validation</b></td><td class="mono">2.425</td><td>gpt-4.1-mini</td></tr>
+    <tr><td><b>Test</b></td><td class="mono">200</td><td>setul gold, decis de echipă</td></tr>
+  </table>
+  <div class="row" style="margin-top:44px;gap:56px">
+    <p style="margin:0;flex:1;font-size:20px">Noi evaluăm LLM-uri fără să le antrenăm, deci folosim doar testul. Train și validation sunt pentru cine vrea să antreneze un model mic pe etichetele LLM.</p>
+    <p style="margin:0;flex:1;font-size:20px">Împărțim după <b>textul descrierii</b>, nu după ID: CVE-urile cu exact același text ajung în același split. Verificat: niciun CVE și niciun text în două splituri.</p>
+  </div>
+  <div class="num">12</div>
+</section>
+
+<!-- 13 --------------------------------------------------------------------------------------------- -->
+<section class="slide" style="padding:0">
+  <div style="display:flex;height:100%">
+    <div style="width:640px;padding:84px 40px 70px 96px">
+      <h2 style="font-size:48px">Un agent răspunde la întrebări despre set, prin tool calling</h2>
+      <p style="margin-top:28px;font-size:20px">Cele 24.455 de CVE-uri nu încap într-un prompt. Modelul (gpt-4o-mini) doar <b>alege ce tool apelează și cu ce filtre</b>; codul nostru rulează tool-ul pe fișiere și îi trimite rezultatul, până are destul ca să răspundă.</p>
+      <table style="margin-top:20px">
+        <tr><td class="mono" style="font-size:17px;width:150px">search_cves</td><td style="font-size:17px">filtre: text, etichete, an, exploatat, scor NVD; numără după un câmp</td></tr>
+        <tr><td class="mono" style="font-size:17px">get_cve</td><td style="font-size:17px">un CVE complet, cu linkuri spre commit-urile de fix</td></tr>
+      </table>
+      <p class="small" style="margin-top:18px">Pagina primește fiecare pas live, prin Server-Sent Events.</p>
+    </div>
+    <div class="panel" style="flex:1;padding:72px 56px;display:flex;align-items:center">
+      <img src="../img/agent-answer.png" style="width:100%;border:1px solid var(--rule);box-shadow:0 6px 24px rgba(0,0,0,.08)">
+    </div>
+  </div>
+  <div class="num">13</div>
+</section>
+
+<!-- 14 --------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <h2>Ce știm că nu e încă bine</h2>
+  <table style="margin-top:44px">
+    <tr><th style="width:520px">Problema</th><th style="width:250px">Cât de des</th><th>Ce facem</th></tr>
+    <tr><td>LLM-ul greșește câmpul <span class="mono" style="font-size:19px">attacker</span></td><td>43% din setul gold</td><td>reguli noi în ghid; diff-ul commit-ului ca informație în plus</td></tr>
+    <tr><td>Etichetele gold au fost propuse de un LLM, deci verificatorii pot fi influențați</td><td>toate cele 200</td><td>încă o persoană etichetează „orb” ~50 din cele 200</td></tr>
+    <tr><td>Ghidul a fost ajustat pe același set pe care testăm</td><td>toate scorurile</td><td>scorurile sunt probabil puțin optimiste; un set separat pentru ajustări</td></tr>
+    <tr><td>Setul gold e 85% kernel.org: acuratețea pe CVE-urile vechi nu e măsurată</td><td>~3.700 CVE-uri</td><td>un eșantion gold și din CVE-urile vechi</td></tr>
+    <tr><td>Căutarea după „Linux kernel” prinde și alt software (ex. OP-TEE)</td><td>~0,5% din gold</td><td>filtrare după sursă și text</td></tr>
+  </table>
+  <div class="num">14</div>
+</section>
+
+<!-- 15 --------------------------------------------------------------------------------------------- -->
+<section class="slide">
+  <div class="row" style="gap:120px">
+    <div style="width:430px">
+      <h1 style="font-size:96px">Ce<br>urmează</h1>
+    </div>
+    <div style="flex:1;border-top:2px solid var(--ink);margin-top:10px">
+      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">1</span><span>Un al doilea etichetator „orb”, ca să avem și acordul om–om.</span></div>
+      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">2</span><span>Diff-ul commit-ului de fix ca informație în plus pentru <span class="mono" style="font-size:21px">attacker</span>.</span></div>
+      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">3</span><span>Un clasificator mic, antrenat pe train, care etichetează gratuit <span style="white-space:nowrap">CVE-urile</span> noi.</span></div>
+      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">4</span><span>Actualizare periodică: peste 25 de CVE-uri noi pe zi.</span></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:96px;bottom:70px">
+    <div class="small">Codul, datasheet-ul și etichetele:</div>
+    <div class="mono" style="font-size:20px;margin-top:6px">github.com/tonyc973/<br>linux-kernel-cves</div>
+  </div>
+  <div class="num">15</div>
+</section>
+
+</body>
+</html>

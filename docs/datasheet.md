@@ -265,5 +265,5 @@ no exploit code.
 
 | Date | What we presented (one line) | Slides link |
 |---|---|---|
-| TODO | Data proposal: sources, schema, sensitive data, how we show the set is useful (green light) | TODO |
-| TODO | Datasheet: labelling pipeline, gold set, LLM agreement, known errors | TODO |
+| TODO | Data proposal: sources, schema, sensitive data, how we show the set is useful (green light) | [01-propunere.pdf](slides/01-propunere.pdf) |
+| TODO | Dataset: labelling pipeline, gold set, LLM agreement, known errors, exploited CVEs, splits, agent demo | [02-dataset.pdf](slides/02-dataset.pdf) |
