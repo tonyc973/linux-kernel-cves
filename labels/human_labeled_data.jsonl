@@ -1,0 +1,200 @@
+{"id": "CVE-2001-1399", "bug_type": "out-of-bounds", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "Copies the wrong number of bytes in user-access code; attackers can modify memory."}
+{"id": "CVE-2005-0209", "bug_type": "other", "attacker": "remote", "impact": "denial-of-service", "reason": "Crafted IP fragments crash the kernel; the bug itself is not described."}
+{"id": "CVE-2006-1066", "bug_type": "other", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "Local ptrace single-stepping corrupts the DEBUG_STACK; mechanism not named."}
+{"id": "CVE-2008-2372", "bug_type": "other", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "Local users exhaust memory with useless zeroed pages; not a leak."}
+{"id": "CVE-2010-3880", "bug_type": "missing-check", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "INET_DIAG bytecode not audited, causing an infinite loop."}
+{"id": "CVE-2011-4086", "bug_type": "other", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "Buffer head states mishandled; local users crash the system."}
+{"id": "CVE-2012-2136", "bug_type": "out-of-bounds", "attacker": "local-unprivileged", "impact": "privilege-escalation", "reason": "Unvalidated length gives a heap overflow; text says possibly gain privileges."}
+{"id": "CVE-2013-2147", "bug_type": "uninitialized-memory", "attacker": "local-unprivileged", "impact": "information-leak", "reason": "Data structures not initialized; local users read kernel memory."}
+{"id": "CVE-2013-4300", "bug_type": "missing-check", "attacker": "local-unprivileged", "impact": "privilege-escalation", "reason": "Capability checked in the wrong namespace; local users gain privileges."}
+{"id": "CVE-2013-4511", "bug_type": "integer-overflow", "attacker": "local-unprivileged", "impact": "privilege-escalation", "reason": "Integer overflows let local users map all kernel memory and gain privileges."}
+{"id": "CVE-2015-8970", "bug_type": "null-pointer", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "NULL dereference when no key is set; local crash."}
+{"id": "CVE-2016-10208", "bug_type": "out-of-bounds", "attacker": "physical-device", "impact": "information-leak", "reason": "Out-of-bounds read from a crafted ext4 image; physically proximate attacker."}
+{"id": "CVE-2016-10906", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Race between two TX functions causes a use-after-free; trigger not stated."}
+{"id": "CVE-2017-14887", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "memory-corruption", "reason": "Integer overflow leads to a heap buffer overflow in WLAN message handling."}
+{"id": "CVE-2017-15851", "bug_type": "missing-check", "attacker": "local-unprivileged", "impact": "information-leak", "reason": "Missing copy_from_user in a camera ioctl; info leak and crash."}
+{"id": "CVE-2017-7518", "bug_type": "other", "attacker": "local-unprivileged", "impact": "privilege-escalation", "reason": "KVM mishandles the trap flag; a guest user can escalate inside the guest."}
+{"id": "CVE-2017-9682", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Race in KGSL driver leads to use-after-free; trigger not stated."}
+{"id": "CVE-2018-11836", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "unclear", "reason": "Improper length check, out-of-bounds access in WLAN; read or write not said."}
+{"id": "CVE-2018-12904", "bug_type": "missing-check", "attacker": "local-unprivileged", "impact": "privilege-escalation", "reason": "Missing CPL check in nested KVM; text says possible privilege escalation."}
+{"id": "CVE-2019-12818", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "Unchecked NULL return in NFC LLCP; how it is reached is not said."}
+{"id": "CVE-2019-15215", "bug_type": "use-after-free", "attacker": "physical-device", "impact": "memory-corruption", "reason": "Use-after-free caused by a malicious USB device."}
+{"id": "CVE-2020-12657", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Use-after-free in the BFQ scheduler timer; trigger not stated."}
+{"id": "CVE-2020-8832", "bug_type": "uninitialized-memory", "attacker": "unclear", "impact": "information-leak", "reason": "GPU data structures not cleared on context switch; info exposure."}
+{"id": "CVE-2021-31440", "bug_type": "missing-check", "attacker": "local-unprivileged", "impact": "privilege-escalation", "reason": "eBPF programs not validated; low-privileged code escalates."}
+{"id": "CVE-2021-3501", "bug_type": "out-of-bounds", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "User-controlled index into an array leads to an out-of-bounds write (KVM API)."}
+{"id": "CVE-2021-46904", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "Race on minor numbers ends in a NULL dereference during unregistration."}
+{"id": "CVE-2021-47047", "bug_type": "other", "attacker": "unclear", "impact": "denial-of-service", "reason": "DMA mapping failure ignored, continuing with an invalid address; crash."}
+{"id": "CVE-2021-47089", "bug_type": "memory-leak", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Memory leak when reading debugfs kfence objects (root-only file)."}
+{"id": "CVE-2021-47098", "bug_type": "integer-overflow", "attacker": "local-privileged", "impact": "unclear", "reason": "Integer overflow in hysteresis when root writes temperature limits."}
+{"id": "CVE-2021-47235", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "priv used after free_netdev() in device remove."}
+{"id": "CVE-2021-47343", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "denial-of-service", "reason": "Uninitialized root after an IO error leads to out-of-bounds access and a GPF."}
+{"id": "CVE-2021-47400", "bug_type": "race", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Device reset and tc setup run concurrently; napi_enable twice hits BUG."}
+{"id": "CVE-2021-47407", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "Unchecked SRCU init failure (out of memory) leads to NULL deref."}
+{"id": "CVE-2021-47418", "bug_type": "null-pointer", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "NULL deref in fifo_set_limit, reproduced with unshare -n and tc."}
+{"id": "CVE-2021-47511", "bug_type": "integer-overflow", "attacker": "unclear", "impact": "unclear", "reason": "Negative size handled as size_t passes a huge value down; effect not stated."}
+{"id": "CVE-2022-4127", "bug_type": "null-pointer", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "NULL dereference in io_uring; local user crash."}
+{"id": "CVE-2022-49032", "bug_type": "out-of-bounds", "attacker": "local-unprivileged", "impact": "information-leak", "reason": "Global out-of-bounds read, triggered by cat on a sysfs file."}
+{"id": "CVE-2022-49082", "bug_type": "use-after-free", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "Use-after-free on rmmod of the mpt3sas driver."}
+{"id": "CVE-2022-49085", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "skb used after free when genlmsg_put fails."}
+{"id": "CVE-2022-49195", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "NULL derefs on shutdown after a failed DSA probe."}
+{"id": "CVE-2022-49525", "bug_type": "other", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Wrong teardown order gives a WARNING on module removal."}
+{"id": "CVE-2022-49611", "bug_type": "speculation", "attacker": "unclear", "impact": "information-leak", "reason": "RSB underflow/poisoning (speculative execution) on vmexit."}
+{"id": "CVE-2022-49703", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "NULL deref from a replayed interrupt during kexec/kdump."}
+{"id": "CVE-2022-49757", "bug_type": "memory-leak", "attacker": "unclear", "impact": "denial-of-service", "reason": "Memory leak on a probe error path."}
+{"id": "CVE-2022-49768", "bug_type": "race", "attacker": "unclear", "impact": "denial-of-service", "reason": "Double lock (deadlock) reported by syzbot in 9p."}
+{"id": "CVE-2022-49820", "bug_type": "other", "attacker": "unclear", "impact": "denial-of-service", "reason": "Counter mismatch hits WARN_ON in MCTP I2C."}
+{"id": "CVE-2022-49858", "bug_type": "memory-leak", "attacker": "unclear", "impact": "denial-of-service", "reason": "Wrong SQE threshold loses SKB pointers, leaking them."}
+{"id": "CVE-2022-49883", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "memory-corruption", "reason": "KVM SMM saves 16 GPRs into a 32-bit image: out-of-bounds access."}
+{"id": "CVE-2022-50145", "bug_type": "use-after-free", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "Data race lets threads use a freed descriptor; triggered via dmatest params."}
+{"id": "CVE-2022-50402", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "Unchecked NULL return from md_bitmap_get_counter."}
+{"id": "CVE-2023-1380", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "information-leak", "reason": "Slab out-of-bounds read in brcmfmac; source of req_len not stated."}
+{"id": "CVE-2023-51781", "bug_type": "use-after-free", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "Use-after-free from a race in AppleTalk ioctl/recvmsg."}
+{"id": "CVE-2023-5197", "bug_type": "use-after-free", "attacker": "local-unprivileged", "impact": "privilege-escalation", "reason": "nf_tables use-after-free; text says local privilege escalation."}
+{"id": "CVE-2023-52851", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Double free / use-after-free of a QP after workqueue allocation fails."}
+{"id": "CVE-2023-52902", "bug_type": "memory-leak", "attacker": "unclear", "impact": "denial-of-service", "reason": "Maple tree nodes leak on a do_mmap error path."}
+{"id": "CVE-2023-52988", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "unclear", "reason": "Negative error code used as array index; read or write not stated."}
+{"id": "CVE-2023-53082", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Use-after-free on vp_vdpa hot unplug."}
+{"id": "CVE-2023-53206", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "NULL pointer dereference in pmbus_core."}
+{"id": "CVE-2023-53230", "bug_type": "memory-leak", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Possible memory leak on SMB mount (static checker)."}
+{"id": "CVE-2023-53240", "bug_type": "null-pointer", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "AF_XDP sendmsg on an interface that is down gives a NULL deref."}
+{"id": "CVE-2023-53267", "bug_type": "memory-leak", "attacker": "unclear", "impact": "denial-of-service", "reason": "Memory leak on allocation failure path."}
+{"id": "CVE-2023-53360", "bug_type": "use-after-free", "attacker": "remote", "impact": "memory-corruption", "reason": "Double free and NULL deref decoding NFS READ_PLUS replies from the server."}
+{"id": "CVE-2023-53514", "bug_type": "memory-leak", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Device names leak on module unload."}
+{"id": "CVE-2023-53552", "bug_type": "use-after-free", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "Userspace keeps i915 request references; use-after-free on fence release."}
+{"id": "CVE-2023-53670", "bug_type": "memory-leak", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "dev_pm_qos leak on NVMe controller setup error (root writes fabrics device)."}
+{"id": "CVE-2023-53675", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "unclear", "reason": "Possible desc_ptr out-of-bounds accesses in SES; no detail."}
+{"id": "CVE-2023-54036", "bug_type": "memory-leak", "attacker": "physical-device", "impact": "denial-of-service", "reason": "C2H messages from the Wi-Fi/BT chip are never freed."}
+{"id": "CVE-2023-54085", "bug_type": "null-pointer", "attacker": "remote", "impact": "denial-of-service", "reason": "NULL deref on MPTCP fastopen early fallback (incoming connection)."}
+{"id": "CVE-2023-54218", "bug_type": "race", "attacker": "local-unprivileged", "impact": "none", "reason": "Data race on a socket timestamp; only a torn value."}
+{"id": "CVE-2023-54221", "bug_type": "memory-leak", "attacker": "unclear", "impact": "denial-of-service", "reason": "Memory leak and missing unwind in probe error path."}
+{"id": "CVE-2023-54279", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "Firmware passing an empty env leads to NULL deref."}
+{"id": "CVE-2024-26614", "bug_type": "race", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "Race between ACK processing and disconnect re-inits a spinlock; corrupted lock warning."}
+{"id": "CVE-2024-27003", "bug_type": "race", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Deadlock when printing clk_summary via debugfs."}
+{"id": "CVE-2024-27024", "bug_type": "other", "attacker": "unclear", "impact": "denial-of-service", "reason": "WARNING in rds_conn_connect_if_down."}
+{"id": "CVE-2024-27063", "bug_type": "use-after-free", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "Stale net_dev pointer used after interface rename; kernel panic."}
+{"id": "CVE-2024-27075", "bug_type": "other", "attacker": "unclear", "impact": "none", "reason": "Compiler stack-frame-size warning; build fix only."}
+{"id": "CVE-2024-35794", "bug_type": "race", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "dm-raid sync thread not frozen on suspend; hangs and fs corruption in tests."}
+{"id": "CVE-2024-35799", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "Calling a NULL function pointer when disabling a stream."}
+{"id": "CVE-2024-35827", "bug_type": "integer-overflow", "attacker": "local-unprivileged", "impact": "unclear", "reason": "Integer underflow defeats an io_uring overflow check; effect not stated."}
+{"id": "CVE-2024-35901", "bug_type": "out-of-bounds", "attacker": "remote", "impact": "denial-of-service", "reason": "Slightly oversized received packet triggers skb_over_panic."}
+{"id": "CVE-2024-36910", "bug_type": "other", "attacker": "unclear", "impact": "unclear", "reason": "Untrusted host makes decryption fail; shared pages freed. 'Functional or security issues'."}
+{"id": "CVE-2024-38551", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "NULL pointer in string comparison when no codec is present."}
+{"id": "CVE-2024-38554", "bug_type": "memory-leak", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "net_device reference count leak on ax25 device shutdown."}
+{"id": "CVE-2024-38561", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Race in kunit kthread stop may lead to use-after-free."}
+{"id": "CVE-2024-42087", "bug_type": "other", "attacker": "unclear", "impact": "none", "reason": "Wrong GPIO call makes a sleep warning; no security effect."}
+{"id": "CVE-2024-42275", "bug_type": "uninitialized-memory", "attacker": "unclear", "impact": "unclear", "reason": "Returns success on failure, leaving *map_copy uninitialized."}
+{"id": "CVE-2024-42286", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "NULL deref after register_localport fails on driver load."}
+{"id": "CVE-2024-44962", "bug_type": "use-after-free", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "Timer runs after driver unload, calling freed code."}
+{"id": "CVE-2024-47688", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "NULL deref when kasprintf fails (fault injection) during module load."}
+{"id": "CVE-2024-50010", "bug_type": "race", "attacker": "unclear", "impact": "none", "reason": "Racy check gives unwarranted WARN_ON; the warning is removed."}
+{"id": "CVE-2024-50038", "bug_type": "missing-check", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "xtables matches callable from the wrong protocol family; WARNING."}
+{"id": "CVE-2024-53063", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "unclear", "reason": "Missing bound check on dvb minors; potential out-of-range access."}
+{"id": "CVE-2024-53068", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "scmi_dev->name freed too early; KASAN slab-use-after-free at probe."}
+{"id": "CVE-2024-56751", "bug_type": "memory-leak", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "nexthop keeps a device reference; device removal hangs."}
+{"id": "CVE-2024-57934", "bug_type": "null-pointer", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Race on fgraph_array leads to NULL deref (ftrace, root)."}
+{"id": "CVE-2024-57938", "bug_type": "integer-overflow", "attacker": "local-privileged", "impact": "unclear", "reason": "Integer overflow when admin sets a large sctp max_autoclose."}
+{"id": "CVE-2024-58240", "bug_type": "other", "attacker": "unclear", "impact": "none", "reason": "Refactor to simplify a later fix; author sees no UAF now."}
+{"id": "CVE-2025-22001", "bug_type": "integer-overflow", "attacker": "local-unprivileged", "impact": "unclear", "reason": "User-supplied u64 values can wrap in qaic ioctl; effect not stated."}
+{"id": "CVE-2025-22124", "bug_type": "other", "attacker": "unclear", "impact": "denial-of-service", "reason": "Wrong bitmap_limit calculation in clustered md; hang."}
+{"id": "CVE-2025-37773", "bug_type": "null-pointer", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "NULL source name in virtiofs mount leads to panic."}
+{"id": "CVE-2025-37785", "bug_type": "out-of-bounds", "attacker": "local-privileged", "impact": "information-leak", "reason": "Out-of-bounds read when removing a dir on a corrupted ext4 mount."}
+{"id": "CVE-2025-37820", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "Unchecked NULL from xdp_convert_buff_to_frame, plus page leak."}
+{"id": "CVE-2025-37882", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "xHCI event race may give back a TD early, risking buffer use-after-free."}
+{"id": "CVE-2025-38064", "bug_type": "other", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Virtio devices not reset on shutdown; kexec hangs."}
+{"id": "CVE-2025-38188", "bug_type": "other", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "GPU context state not reset; one userspace context hangs another."}
+{"id": "CVE-2025-38340", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "none", "reason": "Out-of-bounds read inside a KUnit test only."}
+{"id": "CVE-2025-38370", "bug_type": "other", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Free space tree rebuild aborts the transaction on remount."}
+{"id": "CVE-2025-38387", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "List head used before init; crash is a NULL pointer dereference."}
+{"id": "CVE-2025-38393", "bug_type": "race", "attacker": "unclear", "impact": "denial-of-service", "reason": "Missed wakeup race in pNFS; writeback hangs."}
+{"id": "CVE-2025-38442", "bug_type": "null-pointer", "attacker": "physical-device", "impact": "denial-of-service", "reason": "Block device with block size > page size gives NULL deref at boot."}
+{"id": "CVE-2025-38546", "bug_type": "memory-leak", "attacker": "unclear", "impact": "denial-of-service", "reason": "Two ATM ioctls in sequence leak struct clip_vcc."}
+{"id": "CVE-2025-39842", "bug_type": "null-pointer", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "NULL journal deref while dismounting ocfs2."}
+{"id": "CVE-2025-39967", "bug_type": "out-of-bounds", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "User font sizes overflow, smaller allocation, buffer overflow on copy."}
+{"id": "CVE-2025-40025", "bug_type": "missing-check", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Missing node footer sanity check on a fuzzed f2fs image; BUG."}
+{"id": "CVE-2025-68790", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Double unregister during PCI error recovery; use-after-free."}
+{"id": "CVE-2025-71110", "bug_type": "other", "attacker": "unclear", "impact": "denial-of-service", "reason": "KASAN tag mismatch on allocator bookkeeping write; false UAF report/crash."}
+{"id": "CVE-2025-71118", "bug_type": "null-pointer", "attacker": "physical-device", "impact": "denial-of-service", "reason": "Bad ACPI table from firmware gives NULL deref at boot."}
+{"id": "CVE-2025-71133", "bug_type": "out-of-bounds", "attacker": "remote", "impact": "none", "reason": "Stack out-of-bounds read on ICMPv6 redirect; text says mostly harmless."}
+{"id": "CVE-2026-100079", "bug_type": "other", "attacker": "unclear", "impact": "none", "reason": "debugfs entries not removed; only a log message."}
+{"id": "CVE-2026-138995", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Timer re-armed from IRQ after the rc device is freed."}
+{"id": "CVE-2026-139468", "bug_type": "other", "attacker": "unclear", "impact": "unclear", "reason": "ERR_PTR left in pointer, later dma_buf_put accesses a wrong address."}
+{"id": "CVE-2026-139606", "bug_type": "out-of-bounds", "attacker": "local-unprivileged", "impact": "unclear", "reason": "BPF verifier reads liveness masks at a negative index."}
+{"id": "CVE-2026-139616", "bug_type": "other", "attacker": "unclear", "impact": "none", "reason": "Incomplete refactor blocks crashlog callbacks; functional bug."}
+{"id": "CVE-2026-139784", "bug_type": "use-after-free", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "Dangling global pointer after driver removal."}
+{"id": "CVE-2026-139803", "bug_type": "out-of-bounds", "attacker": "physical-device", "impact": "information-leak", "reason": "Short HID report from a device causes out-of-bounds read exposed to user space."}
+{"id": "CVE-2026-142872", "bug_type": "other", "attacker": "unclear", "impact": "denial-of-service", "reason": "Loop without cond_resched stalls a CPU over 100 ms."}
+{"id": "CVE-2026-143062", "bug_type": "other", "attacker": "remote", "impact": "denial-of-service", "reason": "Frames from new IBSS peers retain unbounded station allocations."}
+{"id": "CVE-2026-23245", "bug_type": "race", "attacker": "local-unprivileged", "impact": "unclear", "reason": "tc gate action replaced while timer walks the list; effect not stated."}
+{"id": "CVE-2026-23408", "bug_type": "use-after-free", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "Double free of ns_name when replacing AppArmor profiles."}
+{"id": "CVE-2026-31511", "bug_type": "use-after-free", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "Bluetooth MGMT command freed without unlinking; dangling pointer."}
+{"id": "CVE-2026-31557", "bug_type": "race", "attacker": "remote", "impact": "denial-of-service", "reason": "Recursive workqueue flush (deadlock) on NVMe-oF RDMA disconnect."}
+{"id": "CVE-2026-31714", "bug_type": "memory-leak", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "Memory leak in f2fs rename."}
+{"id": "CVE-2026-33317", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "memory-corruption", "reason": "OP-TEE PKCS#11 TA reads and writes past a buffer (not a Linux kernel bug)."}
+{"id": "CVE-2026-43055", "bug_type": "uninitialized-memory", "attacker": "remote", "impact": "denial-of-service", "reason": "Uninitialized iocb field makes initiator writes fail."}
+{"id": "CVE-2026-46028", "bug_type": "race", "attacker": "local-unprivileged", "impact": "unclear", "reason": "Async AEAD requests share a mutable IV; inconsistent IV handling."}
+{"id": "CVE-2026-46068", "bug_type": "memory-leak", "attacker": "unclear", "impact": "denial-of-service", "reason": "Bounce buffer pages freed with the wrong order; leak."}
+{"id": "CVE-2026-46192", "bug_type": "other", "attacker": "unclear", "impact": "none", "reason": "QSPI driver transmits garbage on reads; transfer fails."}
+{"id": "CVE-2026-46264", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "kobject_put on uninitialized kobject; refcount underflow use-after-free."}
+{"id": "CVE-2026-46288", "bug_type": "use-after-free", "attacker": "unclear", "impact": "none", "reason": "Use-after-free in an OF unittest only."}
+{"id": "CVE-2026-52923", "bug_type": "use-after-free", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "IPC id spill leaves a dangling IDR entry; /proc walk uses freed memory."}
+{"id": "CVE-2026-52936", "bug_type": "race", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "Spinlock held across slow entropy collection; parallel readers stall."}
+{"id": "CVE-2026-53118", "bug_type": "use-after-free", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "driver_override read without lock can cause use-after-free."}
+{"id": "CVE-2026-53132", "bug_type": "other", "attacker": "remote", "impact": "denial-of-service", "reason": "Zero-length EOM vsock packets queue without bound."}
+{"id": "CVE-2026-53352", "bug_type": "race", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "SIGSTOP racing with execve leaves stale flags; WARNING."}
+{"id": "CVE-2026-53391", "bug_type": "null-pointer", "attacker": "remote", "impact": "denial-of-service", "reason": "Malicious pNFS metadata server causes NULL deref on the client."}
+{"id": "CVE-2026-63901", "bug_type": "out-of-bounds", "attacker": "physical-device", "impact": "memory-corruption", "reason": "Malicious USB device with small endpoints causes slab corruption."}
+{"id": "CVE-2026-64041", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "memory-corruption", "reason": "Wrong strscpy size can overflow a buffer."}
+{"id": "CVE-2026-64045", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Race between TCP close and peer removal reuses freed ovpn socket."}
+{"id": "CVE-2026-64249", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "child_region used in error print after of_node_put."}
+{"id": "CVE-2026-64255", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "unclear", "reason": "Zero sta_mask wraps to 0xFFFFFFFF index; out-of-bounds access."}
+{"id": "CVE-2026-64582", "bug_type": "use-after-free", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "Race in rxe_mmap gives page-level use-after-free; reproduced as UID 1000."}
+{"id": "CVE-2026-68263", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Double drm_sched_entity_fini gives refcount underflow use-after-free."}
+{"id": "CVE-2026-68297", "bug_type": "integer-overflow", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "MTU truncated to u16, division by zero; triggered via user namespace."}
+{"id": "CVE-2026-68451", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "memory-corruption", "reason": "Copy length from key token not checked against parameter block size."}
+{"id": "CVE-2026-72013", "bug_type": "null-pointer", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "NULL buffer copied in kexec_file_load prepare."}
+{"id": "CVE-2026-72191", "bug_type": "out-of-bounds", "attacker": "physical-device", "impact": "memory-corruption", "reason": "Crafted NTFS image (USB/auto-mount) gives out-of-bounds kernel write."}
+{"id": "CVE-2026-72208", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "information-leak", "reason": "Missing bounds check before reading NTFS EA entry fields."}
+{"id": "CVE-2026-72292", "bug_type": "uninitialized-memory", "attacker": "local-unprivileged", "impact": "information-leak", "reason": "Uninitialized vmalloc bytes copied to user space by a KVM ioctl."}
+{"id": "CVE-2026-72392", "bug_type": "null-pointer", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "Concurrent table insert during route dump leads to NULL deref."}
+{"id": "CVE-2026-72448", "bug_type": "memory-leak", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "SQ timestamp buffer leaked on ifdown/device removal."}
+{"id": "CVE-2026-74373", "bug_type": "other", "attacker": "unclear", "impact": "none", "reason": "Wrong bio accounting (statistics) on split error paths."}
+{"id": "CVE-2026-74379", "bug_type": "null-pointer", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Cleanup on a NULL resource when removing dax kmem."}
+{"id": "CVE-2026-74687", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "Watchdog timer accesses freed data after probe failure or removal."}
+{"id": "CVE-2026-80674", "bug_type": "out-of-bounds", "attacker": "local-privileged", "impact": "information-leak", "reason": "Crafted NTFS attribute list drives out-of-bounds reads."}
+{"id": "CVE-2026-80746", "bug_type": "other", "attacker": "unclear", "impact": "none", "reason": "Clock warning on one board without display."}
+{"id": "CVE-2026-80785", "bug_type": "use-after-free", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "Unlocked fbdev mode sysfs access races with store_modes freeing the list."}
+{"id": "CVE-2026-80994", "bug_type": "use-after-free", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "OVS flow mask used after RCU free on flow deletion (ZDI)."}
+{"id": "CVE-2026-89437", "bug_type": "memory-leak", "attacker": "unclear", "impact": "denial-of-service", "reason": "Memory leak on sar_probe error paths."}
+{"id": "CVE-2026-89544", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "gssx decoder error paths: NULL deref in caller and refcount leak."}
+{"id": "CVE-2026-89559", "bug_type": "out-of-bounds", "attacker": "physical-device", "impact": "memory-corruption", "reason": "nslot from the medium overflows the bound check; memset writes out of bounds."}
+{"id": "CVE-2026-89578", "bug_type": "other", "attacker": "unclear", "impact": "denial-of-service", "reason": "Lost sub-sector fragment makes dm-io loop forever; I/O hangs."}
+{"id": "CVE-2026-89611", "bug_type": "out-of-bounds", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "Malicious MFT record makes sparse conversion write past the attribute."}
+{"id": "CVE-2026-89672", "bug_type": "missing-check", "attacker": "remote", "impact": "unclear", "reason": "NFSv2 SETACL ignores the mask; a client silently strips ACLs."}
+{"id": "CVE-2026-89842", "bug_type": "other", "attacker": "unclear", "impact": "unclear", "reason": "Doorbell rung while firmware is not started."}
+{"id": "CVE-2026-89903", "bug_type": "other", "attacker": "local-privileged", "impact": "memory-corruption", "reason": "Wrong percpu register restored; corrupts scheduler and timer state."}
+{"id": "CVE-2026-90087", "bug_type": "memory-leak", "attacker": "unclear", "impact": "denial-of-service", "reason": "Rejected LE connection leaks hci_conn; no further connections possible."}
+{"id": "CVE-2026-90279", "bug_type": "other", "attacker": "unclear", "impact": "unclear", "reason": "Wrong rounding maps writes to the wrong bitmap range."}
+{"id": "CVE-2026-93125", "bug_type": "integer-overflow", "attacker": "unclear", "impact": "memory-corruption", "reason": "u64 size truncated to u32 gives the BPF verifier a wrong memory bound."}
+{"id": "CVE-2026-97407", "bug_type": "other", "attacker": "unclear", "impact": "unclear", "reason": "Runtime PM resume failure ignored; unpowered register access."}
+{"id": "CVE-2026-97539", "bug_type": "out-of-bounds", "attacker": "local-privileged", "impact": "unclear", "reason": "Pointer arithmetic on a dynamic ID gives an out-of-bounds index."}
+{"id": "CVE-2026-97546", "bug_type": "other", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "xfs repair spins forever on zero-length dirents."}
+{"id": "CVE-2026-97587", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "information-leak", "reason": "Counter mask iteration reads past the object on RV32."}
+{"id": "CVE-2026-97925", "bug_type": "race", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Unserialized broadcast device replacement; BUG on CPU offline."}
+{"id": "CVE-2026-97960", "bug_type": "out-of-bounds", "attacker": "unclear", "impact": "unclear", "reason": "drain_pebs reentry may access out-of-bounds memory."}
+{"id": "CVE-2026-98077", "bug_type": "out-of-bounds", "attacker": "remote", "impact": "information-leak", "reason": "One-byte out-of-bounds read parsing a SIP packet."}
+{"id": "CVE-2026-98406", "bug_type": "missing-check", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "Missing in-driver check before set_bitrate_mask; WARN via wext ioctl."}
+{"id": "CVE-2026-98512", "bug_type": "use-after-free", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "Scheduler freed while fences point to it; reachable unprivileged via SYNC_IOC_FILE_INFO."}
+{"id": "CVE-2026-98528", "bug_type": "uninitialized-memory", "attacker": "unclear", "impact": "information-leak", "reason": "GPIO lineinfo returned uninitialized; kernel stack leak to user space."}
+{"id": "CVE-2026-98618", "bug_type": "null-pointer", "attacker": "local-privileged", "impact": "denial-of-service", "reason": "128 vectors recorded but 64 allocated; NULL entries dereferenced."}
+{"id": "CVE-2026-98995", "bug_type": "use-after-free", "attacker": "local-unprivileged", "impact": "memory-corruption", "reason": "Dangling overmount pointer after mount move; walks a freed mount."}
+{"id": "CVE-2026-99057", "bug_type": "memory-leak", "attacker": "unclear", "impact": "denial-of-service", "reason": "skb leaked when xennet_fill_frags fails; backend controls slot count."}
+{"id": "CVE-2026-99115", "bug_type": "uninitialized-memory", "attacker": "remote", "impact": "information-leak", "reason": "FileSysIdentifier not set; compound SMB request leaks stale bytes to client."}
+{"id": "CVE-2026-99149", "bug_type": "memory-leak", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "GEM object leaked on ENOMEM in amdgpu userptr ioctl."}
+{"id": "CVE-2026-99194", "bug_type": "null-pointer", "attacker": "unclear", "impact": "denial-of-service", "reason": "netdev_ops read before being set during probe; NULL deref."}
+{"id": "CVE-2026-99435", "bug_type": "use-after-free", "attacker": "unclear", "impact": "memory-corruption", "reason": "raw->progs may point to stale data after unregister."}
+{"id": "CVE-2026-99454", "bug_type": "use-after-free", "attacker": "remote", "impact": "memory-corruption", "reason": "Crafted frames from a malicious AP: OOB read/write and use-after-free."}
+{"id": "CVE-2026-99676", "bug_type": "race", "attacker": "unclear", "impact": "unclear", "reason": "Missing memory ordering on refcount for lockless socket lookups."}
+{"id": "CVE-2026-99814", "bug_type": "out-of-bounds", "attacker": "local-unprivileged", "impact": "information-leak", "reason": "Crafted NTFS $SDH entry; out-of-bounds read via unprivileged setxattr."}
+{"id": "CVE-2026-99843", "bug_type": "missing-check", "attacker": "local-unprivileged", "impact": "unclear", "reason": "unshare(CLONE_NEWUSER) drops locked exec securebits; a restriction bypass."}
+{"id": "CVE-2026-99955", "bug_type": "other", "attacker": "local-unprivileged", "impact": "denial-of-service", "reason": "TIPC group broadcast sender sleeps forever after last acker leaves."}

@@ -26,12 +26,27 @@ are saved with their text in [`labels/gold_cves.jsonl`](labels/gold_cves.jsonl),
 
 ```bash
 pip install -r requirements.txt
-python label.py human --name ana   # each team member labels the same 200 CVEs in the terminal (q = stop, resumes later)
-python label.py resolve            # together: settle the CVEs where you disagree -> labels/gold.jsonl
+python label.py human --name ana   # one person labels the 200 CVEs in the terminal (q = stop, resumes later)
+python label.py resolve            # hand labels -> labels/gold.jsonl (if several people labelled, settle where they differ)
 python label.py llm --gold         # the LLM labels the same 200 (a few cents)
 python label.py report             # how often you agree, how often the LLM is right -> labels/report.md
-python label.py llm                # if the LLM is good enough: label everything (~24,000 CVEs, ~5 dollars, ~1 hour)
+python label.py llm                # if the LLM is good enough: label everything (~24,000 CVEs with gpt-4.1-mini, ~10-15 dollars, ~1 hour)
+python label.py split              # train/validation files for training a model; the test set is labels/gold.jsonl
 ```
+
+## Ask questions about the data
+
+A small demo of tool calling: the LLM searches our CVEs with two tools (`search_cves`, `get_cve`) and answers in
+plain English. It needs `data/` (made by `collect.py` and `label.py llm`) and the same `.env` key. Each question costs
+less than a cent.
+
+```bash
+python server.py    # a web page at http://localhost:8000 that shows every model and tool call live
+python agent.py "Explain CVE-2024-53104 and give me its fix commits."    # the same, in the terminal
+```
+
+The agent uses gpt-4o-mini, which is cheap and good enough to choose tools and filters. The page receives each step
+as it happens through Server-Sent Events (`server.py` uses only the Python standard library).
 
 ## Credits
 

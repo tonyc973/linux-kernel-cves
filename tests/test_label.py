@@ -34,3 +34,22 @@ def test_agreement():
     assert n == 3                 # only CVEs 1, 2 and 3 were labelled by both
     assert round(same, 2) == 0.67  # 2 of the 3 match
     assert 0 < kappa < 1
+
+
+def test_split_keeps_gold_out_and_same_text_together(tmp_path, monkeypatch):
+    for name in ("RAW", "LLM_LABELS", "GOLD", "TRAIN", "VALIDATION"):
+        monkeypatch.setattr(label, name, tmp_path / f"{name}.jsonl")
+    monkeypatch.setattr(label, "VALIDATION_SHARE", 0.5)
+    texts = ["a", "b", "c", "d", "same", "same"]
+    for i, text in enumerate(texts):
+        label.append_jsonl(label.RAW, {"id": f"CVE-{i}", "description": text})
+        label.append_jsonl(label.LLM_LABELS, {"id": f"CVE-{i}", "impact": "none"})
+    label.append_jsonl(label.GOLD, {"id": "CVE-0", "impact": "none"})
+
+    label.split()
+    train, validation = label.read_jsonl(label.TRAIN), label.read_jsonl(label.VALIDATION)
+    ids = [cve["id"] for cve in train + validation]
+    assert sorted(ids) == ["CVE-1", "CVE-2", "CVE-3", "CVE-4", "CVE-5"]   # every CVE once, the gold one left out
+    assert all(cve["impact"] == "none" for cve in train + validation)    # the LLM labels are attached
+    same = {cve["id"] for cve in validation if cve["description"] == "same"}
+    assert same in (set(), {"CVE-4", "CVE-5"})                           # identical texts never split up

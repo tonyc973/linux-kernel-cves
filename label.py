@@ -5,8 +5,9 @@ Four commands, run in this order:
     python label.py llm                  the LLM labels every CVE in data/raw.jsonl     -> data/llm_labels.jsonl
                                          (add --gold to label only the 200 gold CVEs: a cheap test of the guide)
     python label.py human --name ana     one person labels the gold sample by hand      -> labels/human_ana.jsonl
-    python label.py resolve              the team settles the cases where people differ -> labels/gold.jsonl
+    python label.py resolve              hand labels -> final gold labels (asks only if people differ) -> labels/gold.jsonl
     python label.py report               how often people agree, and how often the LLM is right -> labels/report.md
+    python label.py split                the LLM-labelled CVEs (gold left out) -> data/train.jsonl, data/validation.jsonl
 
 The LLM and the people follow the same rules: docs/labeling-guide.md is sent to the LLM word for word.
 Every command can be stopped at any time (Ctrl+C, or q) and continues where it stopped when run again.
@@ -24,7 +25,7 @@ from typing import Literal, get_args
 from pydantic import BaseModel
 from sklearn.metrics import cohen_kappa_score, f1_score
 
-MODEL = "gpt-4o-mini"   # cheap and good enough; the whole dataset (~24,000 CVEs) costs about 5 dollars
+MODEL = "gpt-4.1-mini"  # follows the labeling guide better than gpt-4o-mini (see labels/report.md)
 WORKERS = 8             # requests sent to the API at the same time
 MAX_CHARS = 4000        # longer descriptions (long crash logs) are cut, to keep the cost low
 GOLD_SIZE = 200         # how many CVEs the people label by hand
@@ -37,16 +38,25 @@ LABELS = Path("labels")                      # committed: the hand labels are wo
 GOLD_CVES = LABELS / "gold_cves.jsonl"     # the CVEs people label, with their full text
 GOLD = LABELS / "gold.jsonl"
 REPORT = LABELS / "report.md"
+TRAIN = Path("data/train.jsonl")             # for anyone who wants to train a model on the LLM labels
+VALIDATION = Path("data/validation.jsonl")
+VALIDATION_SHARE = 0.1
+
+
+# The allowed values of each field (agent.py uses them too)
+BugType = Literal["use-after-free", "out-of-bounds", "null-pointer", "uninitialized-memory", "memory-leak",
+                  "race", "integer-overflow", "missing-check", "speculation", "other"]
+Attacker = Literal["remote", "local-unprivileged", "local-privileged", "physical-device", "unclear"]
+Impact = Literal["privilege-escalation", "memory-corruption", "information-leak", "denial-of-service",
+                 "none", "unclear"]
 
 
 class Labels(BaseModel):
     """The answer the LLM must give. The API forces the reply into exactly this shape, so it is always valid."""
     reason: str  # asked first, so the model explains before it decides; also helps us check its answers
-    bug_type: Literal["use-after-free", "out-of-bounds", "null-pointer", "uninitialized-memory", "memory-leak",
-                      "race", "integer-overflow", "missing-check", "speculation", "other"]
-    attacker: Literal["remote", "local-unprivileged", "local-privileged", "physical-device", "unclear"]
-    impact: Literal["privilege-escalation", "memory-corruption", "information-leak", "denial-of-service",
-                    "none", "unclear"]
+    bug_type: BugType
+    attacker: Attacker
+    impact: Impact
 
 
 # The three fields and their allowed values, read from the class above: {"bug_type": ("use-after-free", ...), ...}
@@ -190,8 +200,8 @@ def read_humans():
 
 def resolve():
     humans = read_humans()
-    if len(humans) < 2:
-        sys.exit("At least two people must label the gold sample first (python label.py human --name ...).")
+    if not humans:
+        sys.exit("Nobody has labelled the gold sample yet (python label.py human --name ...).")
     done = ids_in(GOLD)
 
     for cve in gold_cves():
@@ -269,9 +279,25 @@ def report():
     print(f"Report -> {REPORT} (open it in VS Code: right click > Open Preview)")
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Command 5: train / validation files, for anyone who wants to train a model (the test split is labels/gold.jsonl)
+# ---------------------------------------------------------------------------------------------------------------
+
+def split():
+    gold, labels = ids_in(GOLD), by_id(read_jsonl(LLM_LABELS))
+    cves = [{**cve, **labels[cve["id"]]} for cve in read_jsonl(RAW) if cve["id"] not in gold]  # the test set stays out
+    # Split by description, not by CVE: CVEs with the very same text always land in the same file (no leakage)
+    texts = sorted({cve["description"] for cve in cves})
+    validation = set(random.Random(SEED).sample(texts, round(len(texts) * VALIDATION_SHARE)))
+    for path, keep in ((TRAIN, False), (VALIDATION, True)):
+        part = [cve for cve in cves if (cve["description"] in validation) == keep]
+        path.write_text("".join(json.dumps(cve) + "\n" for cve in part), encoding="utf-8")
+        print(f"{len(part)} CVEs -> {path}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["llm", "human", "resolve", "report"])
+    parser.add_argument("command", choices=["llm", "human", "resolve", "report", "split"])
     parser.add_argument("--name", help="your first name, for `human` (e.g. --name ana)")
     parser.add_argument("--limit", type=int, help="for `llm`: label only this many CVEs (to try it out)")
     parser.add_argument("--gold", action="store_true", help="for `llm`: label only the gold sample")
@@ -285,5 +311,7 @@ if __name__ == "__main__":
         label_by_hand(args.name.lower())
     elif args.command == "resolve":
         resolve()
-    else:
+    elif args.command == "report":
         report()
+    else:
+        split()
