@@ -74,9 +74,7 @@ sequenceDiagram
 
 Every tool call also has a `why`: one sentence in which the model says what it looks up. The page shows it as
 "Thinking". The page gets each step the moment it happens, through Server-Sent Events, so you can watch the loop
-work. Click a tool step to see the exact request and response:
-
-![A tool step opened: the filters the model chose and the result it got](docs/img/agent-tool-call.png)
+work. Click a tool step to see the exact request the model sent and the result it got back.
 
 ### Run it
 
