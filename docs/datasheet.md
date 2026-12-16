@@ -45,9 +45,9 @@ in `agent.py`, `server.py` and `web/index.html`.
 We measure how well LLMs extract security facts from commit-message-style text. Each model labels the 200 gold CVEs,
 and we compare its labels with the gold ones (Cohen's kappa and macro-F1 per field). We tested gpt-4o-mini and
 gpt-4.1-mini, and we label the full set with gpt-4.1-mini. **Success** means kappa of at least 0.6 ("substantial")
-on each field. Today `bug_type` (0.85) and `impact` (0.74) pass, but `attacker` (0.36) does not. A second test,
-still to be done: CISA marks 106 of these CVEs as exploited. If our labels are useful, ranking by `attacker` and
-`impact` should put these CVEs nearer the top than ranking by CVSS.
+on each field. Today `bug_type` (0.85) and `impact` (0.74) pass, but `attacker` (0.36) does not. A second test
+checks if the labels are useful in practice: do they find the CVEs that attackers really use better than the CVSS
+score does? They do: 21 of 31 exploited CVEs, against 8 for CVSS (section 5.5).
 
 **1.6 User stories**
 
@@ -55,7 +55,7 @@ still to be done: CISA marks 106 of these CVEs as exploited. If our labels are u
 |---|---|---|---|
 | NLP researcher | compare several LLMs against the 200 gold labels | I know which model can be trusted to triage CVEs | `python label.py report` gives kappa and macro-F1 per field for each model |
 | security engineer at a Linux distribution | filter today's kernel CVEs by `attacker` (`remote`, `local-unprivileged`) and `impact` (`privilege-escalation`, `memory-corruption`) | I review the dangerous ones first and skip the rest | one query returns these CVEs with their fix commits |
-| vulnerability-prioritisation researcher | rank CVEs by our labels and by CVSS | I can show whether our labels add information beyond CVSS | we report recall@k of the 106 CISA-exploited CVEs for both rankings |
+| vulnerability-prioritisation researcher | rank CVEs by our labels and by CVSS | I can show whether our labels add information beyond CVSS | we report how many of the CISA-exploited CVEs each one finds (section 5.5) |
 | ML developer | train a small, cheap classifier on the LLM labels and test it on the gold labels | I can label new CVEs without paying for an LLM | a baseline (e.g. TF-IDF + logistic regression) reports macro-F1 on the test split |
 | dataset maintainer | rebuild the set with two commands | it keeps up with the 25+ new CVEs a day | `collect.py` and `label.py llm` reproduce the files and label only the new CVEs |
 
@@ -198,9 +198,14 @@ the limits of the evidence. The guide already mentions module unloading and debu
 disagreements alone do not establish that the model lacked that knowledge.
 
 **4.3 Is the raw data kept? Is the code available?** Yes. All code (`collect.py`, `label.py`, tests) is in the
-repository. The full `data/` folder (37 MB) is not on GitHub because anyone can rebuild it with `collect.py`. The
-repository has a 30-record sample (`docs/sample.jsonl`), the 200 gold CVEs with their text
-(`labels/gold_cves.jsonl`) and the gold labels.
+repository, with a 30-record sample (`docs/sample.jsonl`), the 200 gold CVEs with their text
+(`labels/gold_cves.jsonl`) and the gold labels. The full data is too big to keep in git, so it is a separate
+download: the GitHub Release
+[`data-2026-12-15`](https://github.com/tonyc973/linux-kernel-cves/releases/tag/data-2026-12-15) has one zip file
+(15 MB) with `data/raw.jsonl` (the 24,455 CVEs) and `data/llm_labels.jsonl` (their gpt-4.1-mini labels). A Release
+is a download page on GitHub: the files stay exactly as they were when we made the labels, even if NVD changes
+later. The README shows the one command that downloads and unpacks it. You can also rebuild the CVEs with
+`collect.py`, but NVD keeps adding CVEs, so you would get a newer, bigger set.
 
 ## 5. Splits and evaluation
 
@@ -223,7 +228,25 @@ each in one split (checked: no text appears in both train and validation). One l
 after seeing gpt-4o-mini's mistakes on it (section 6).
 
 **5.4 Metrics.** Cohen's kappa and macro-F1 per field, because the classes are very unbalanced (accuracy is shown
-only for reference). For the ranking test: recall@k of the CISA-exploited CVEs.
+only for reference). For the exploited-CVE test: how many of the exploited CVEs each filter finds (section 5.5).
+
+**5.5 Second test: do the labels find the CVEs that attackers use?**
+CISA says which CVEs are exploited: used in real attacks, or with a public proof of concept. We take the kernel.org
+CVEs that CISA has checked (9,706); 31 of them are exploited. A security team that can patch only some CVEs first
+would like a filter that keeps these 31. We compare two filters:
+
+| filter | CVEs it keeps | exploited CVEs it finds |
+|---|---|---|
+| our labels: `impact` is `privilege-escalation` or `memory-corruption` | 2,858 | **21 of 31** |
+| the NVD CVSS score is 7.0 or more (the usual "high" threshold) | 1,722 | 8 of 31 |
+
+Our filter keeps more CVEs, but finds almost three times as many exploited ones. It also finds them more often per
+CVE kept: 1 in 136, against 1 in 215 for CVSS. The other way round: 23 of the 106 exploited CVEs in the whole set got
+an NVD score of 5.5 or less, so a team that trusts CVSS would skip them.
+
+Two limits. 31 is a small number, so the result is a strong hint, not a proof. And we test only on kernel.org CVEs:
+older CVEs (MITRE, Red Hat) often say "allows local users to gain privileges" in the text itself, which would make
+our labels look better than they are. Labels are the LLM's, with the 200 gold labels used where they exist.
 
 ## 6. Known errors and limitations
 
