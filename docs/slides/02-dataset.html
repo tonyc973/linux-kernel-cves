@@ -366,6 +366,126 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
   <div class="num">12</div>
 </section>
 
+<section class="slide">
+  <div class="kicker">Actualizare, 16 decembrie 2026</div>
+  <h2>DeepSeek recunoaște atacatorul mult mai bine decât gpt-4.1-mini</h2>
+  <div class="row" style="margin-top:40px;gap:64px">
+    <div style="flex:1">
+      <div class="small">Cohen's kappa față de setul gold (200 de CVE-uri), cu același ghid ca prompt</div>
+      <table style="margin-top:22px">
+        <tr><th></th><th>bug_type</th><th>impact</th><th>attacker</th></tr>
+        <tr><td style="font-size:19px">gpt-4.1-mini</td><td class="mono">0,85</td><td class="mono">0,74</td><td class="mono">0,36</td></tr>
+        <tr><td style="font-size:19px"><b>deepseek-flash</b></td><td class="mono"><b>0,87</b></td><td class="mono"><b>0,74</b></td><td class="mono"><b class="hi">0,61</b></td></tr>
+        <tr><td style="font-size:19px">Claude Sonnet 5.5, „orb”</td><td class="mono">0,91</td><td class="mono">0,85</td><td class="mono">0,69</td></tr>
+        <tr><td style="font-size:19px">o persoană, „orb” (33 CVE)</td><td class="mono">0,93</td><td class="mono">0,78</td><td class="mono">0,44</td></tr>
+      </table>
+      <p class="small" style="margin-top:20px">„Orb” = fără să vadă etichetele gold sau ale altui model. Sonnet nu e o dovadă independentă: etichetele gold au fost propuse tot de un model Claude.</p>
+    </div>
+    <div style="width:430px">
+      <div class="panel" style="padding:30px 34px">
+        <div class="mono" style="font-weight:600;font-size:19px;margin-bottom:10px">De ce, la attacker</div>
+        <div style="font-size:19px;line-height:1.5">
+          <div><b>local-privileged</b> găsit: 22/38, față de 6/38. Aplică regula „doar root poate monta sau încărca un modul”.</div>
+          <div style="margin-top:8px"><b>remote</b>: 10/14, față de 3/14</div>
+          <div style="margin-top:8px">greșeli: 85 → 53</div>
+          <div style="margin-top:8px">Nu vine din prompt: fără exemplul din prompt, tot 0,60.</div>
+        </div>
+      </div>
+      <p style="font-size:20px;margin-top:22px">Tot setul, 24.804 CVE-uri: <b>~2,90 $</b>. 83–85% din input vine din cache.</p>
+    </div>
+  </div>
+  <div class="num">13</div>
+</section>
+
+<section class="slide">
+  <h2>Pe tot setul, cele două modele diferă mai ales la atacator</h2>
+  <div class="row" style="margin-top:40px;gap:72px">
+    <div style="flex:1">
+      <div class="small">attacker, în procente din tot setul: <span style="display:inline-block;width:14px;height:14px;background:#a8a8a8;vertical-align:-1px"></span> gpt-4.1-mini (24.455) &nbsp; <span style="display:inline-block;width:14px;height:14px;background:#161616;vertical-align:-1px"></span> deepseek-flash (24.804)</div>
+      <div style="margin-top:22px">
+        <div style="display:grid;grid-template-columns:170px 1fr 120px;gap:14px;align-items:center;margin:14px 0"><span class="label-mono">unclear</span><div><div style="height:16px;width:100%;background:#a8a8a8"></div><div style="height:16px;width:88%;background:#161616;margin-top:3px"></div></div><span class="mono" style="font-size:17px">52,5 → 46,3</span></div>
+        <div style="display:grid;grid-template-columns:170px 1fr 120px;gap:14px;align-items:center;margin:14px 0"><span class="label-mono">local-unpriv.</span><div><div style="height:16px;width:56%;background:#a8a8a8"></div><div style="height:16px;width:54%;background:#161616;margin-top:3px"></div></div><span class="mono" style="font-size:17px">29,3 → 28,5</span></div>
+        <div style="display:grid;grid-template-columns:170px 1fr 120px;gap:14px;align-items:center;margin:14px 0"><span class="label-mono">local-priv.</span><div><div style="height:16px;width:14%;background:#a8a8a8"></div><div style="height:16px;width:27%;background:#ffe04b;border:1px solid #e5c63a;margin-top:3px"></div></div><span class="mono" style="font-size:17px"><b>7,4 → 14,0</b></span></div>
+        <div style="display:grid;grid-template-columns:170px 1fr 120px;gap:14px;align-items:center;margin:14px 0"><span class="label-mono">physical-dev.</span><div><div style="height:16px;width:13%;background:#a8a8a8"></div><div style="height:16px;width:8%;background:#161616;margin-top:3px"></div></div><span class="mono" style="font-size:17px">7,0 → 4,4</span></div>
+        <div style="display:grid;grid-template-columns:170px 1fr 120px;gap:14px;align-items:center;margin:14px 0"><span class="label-mono">remote</span><div><div style="height:16px;width:7%;background:#a8a8a8"></div><div style="height:16px;width:13%;background:#161616;margin-top:3px"></div></div><span class="mono" style="font-size:17px">3,7 → 6,8</span></div>
+      </div>
+      <p class="small" style="margin-top:18px">La bug_type și impact, nicio valoare nu se mută cu mai mult de 3,5 puncte.</p>
+    </div>
+    <div style="width:430px">
+      <div class="small">Pe cele 200 de CVE-uri gold, aceeași etichetă la ambele modele:</div>
+      <table style="margin-top:16px">
+        <tr><td style="font-size:19px">bug_type</td><td class="mono">170 / 200</td><td class="mono muted" style="font-size:17px">κ 0,83</td></tr>
+        <tr><td style="font-size:19px">impact</td><td class="mono">163 / 200</td><td class="mono muted" style="font-size:17px">κ 0,72</td></tr>
+        <tr><td style="font-size:19px"><b>attacker</b></td><td class="mono"><b>129 / 200</b></td><td class="mono muted" style="font-size:17px">κ 0,46</td></tr>
+      </table>
+      <p style="font-size:19px;margin-top:22px">Cel mai des: gpt zice <span class="mono" style="font-size:17px">unclear</span>, DeepSeek <span class="mono" style="font-size:17px">local-privileged</span> (18 CVE-uri). Pe tot setul, cam o treime din CVE-uri ar avea alt atacator.</p>
+    </div>
+  </div>
+  <div class="num">14</div>
+</section>
+
+<section class="slide">
+  <h2>Am verificat și setul gold: o parte din etichete erau greșite</h2>
+  <div class="row" style="margin-top:44px;gap:64px">
+    <div style="flex:1;font-size:21px">
+      <div style="display:grid;grid-template-columns:44px 1fr;gap:4px"><span class="check">1</span><div>Claude Opus 5.5 a reverificat cele <b>206 câmpuri</b> unde cineva nu era de acord cu gold, uitându-se la commit-ul de fix când descrierea nu ajungea.<div class="muted" style="margin-top:6px">→ 46 încalcă propriul ghid; 50 sunt greșite față de bug-ul real.</div></div></div>
+      <div style="display:grid;grid-template-columns:44px 1fr;gap:4px;margin-top:30px"><span class="check">2</span><div>A verificat în cod și cele <b>52 de <span class="mono" style="font-size:19px">attacker: unclear</span></b> necontestate.<div class="muted" style="margin-top:6px">→ 25 nu erau neclare: 12 local-unprivileged, 10 local-privileged, 2 remote, 1 physical-device.</div></div></div>
+      <p class="small" style="margin-top:34px">Am corectat și patru reguli din ghid: montarea în user namespace, convenția de namespace pentru hardware real, citirea out-of-bounds care nu iese din kernel, bug-urile latente.</p>
+    </div>
+    <div class="panel" style="width:420px;padding:36px">
+      <div style="font-family:'IBM Plex Sans Condensed';font-weight:700;font-size:84px;line-height:1">75 <span style="font-size:40px" class="muted">/ 600</span></div>
+      <div style="font-size:20px;margin-top:8px">etichete schimbate, în <span class="mono" style="font-size:17px">labels/gold_real.jsonl</span>: ce e adevărat despre bug, nu doar ce spune descrierea</div>
+      <div style="font-size:20px;margin-top:22px"><span class="mono" style="font-size:18px">attacker: unclear</span> &nbsp;91 → <b>47</b></div>
+      <div class="small" style="margin-top:22px">Setul gold original rămâne neschimbat. Fiecare schimbare are dovada și motivul ei.</div>
+    </div>
+  </div>
+  <div class="num">15</div>
+</section>
+
+<section class="slide">
+  <h2>Față de realitate, toate modelele pierd la atacator</h2>
+  <div class="small" style="margin-top:14px">Cohen's kappa față de setul gold original → față de gold_real</div>
+  <table style="margin-top:30px">
+    <tr><th style="width:420px"></th><th>bug_type</th><th>impact</th><th>attacker</th></tr>
+    <tr><td>deepseek-flash</td><td class="mono">0,87 → 0,87</td><td class="mono">0,74 → 0,73</td><td class="mono">0,61 → <b>0,46</b></td></tr>
+    <tr><td>gpt-4.1-mini</td><td class="mono">0,85 → 0,85</td><td class="mono">0,74 → 0,68</td><td class="mono">0,36 → <b>0,25</b></td></tr>
+    <tr><td>Claude Sonnet 5.5, „orb”</td><td class="mono">0,91 → 0,90</td><td class="mono">0,85 → 0,79</td><td class="mono">0,69 → <b>0,49</b></td></tr>
+    <tr><td>o persoană, „orb” (33 CVE)</td><td class="mono">0,93 → 0,96</td><td class="mono">0,78 → 0,82</td><td class="mono">0,44 → <b class="hi">0,48</b></td></tr>
+    <tr><td class="muted">setul gold original</td><td class="mono muted">1 → 0,98</td><td class="mono muted">1 → 0,87</td><td class="mono muted">1 → 0,65</td></tr>
+  </table>
+  <p style="margin-top:34px;font-size:22px">Cine poate declanșa bug-ul e scris în cod, nu în descriere. Singura care urcă e persoana: a folosit ce știe despre kernel.</p>
+  <div class="num">16</div>
+</section>
+
+<section class="slide">
+  <h2>Când DeepSeek poate căuta singur, atacatorul nu mai e „unclear”</h2>
+  <div class="small" style="margin-top:14px">52 de CVE-uri, toate <span class="mono">attacker: unclear</span> în gold, verificate de Opus în cod. Trei unelte: diff-ul commit-ului de fix, linii din codul sursă, intrarea din NVD.</div>
+  <table style="margin-top:28px">
+    <tr><th style="width:520px"></th><th>doar descrierea</th><th>cu căutare (<span class="mono">research.py</span>)</th></tr>
+    <tr><td>attacker corect</td><td class="mono">28 / 52 &nbsp;(κ 0,05)</td><td class="mono"><b>32 / 52 &nbsp;(κ <span class="hi">0,42</span>)</b></td></tr>
+    <tr><td>răspunsuri concrete, nu „unclear”</td><td class="mono">1</td><td class="mono"><b>30</b></td></tr>
+    <tr><td>corecte, din cele 25 care au un răspuns</td><td class="mono">0</td><td class="mono"><b>14</b></td></tr>
+    <tr><td>impact corect</td><td class="mono">36 / 52</td><td class="mono">40 / 52</td></tr>
+    <tr><td>cost pentru cele 52</td><td class="mono">0,0045 $</td><td class="mono">0,040 $ &nbsp;(~9×)</td></tr>
+  </table>
+  <p class="small" style="margin-top:22px">„Corect” = de acord cu Opus, iar 36 din cele 52 de verdicte au încredere medie sau mică. Greșelile: mai ales granița root / utilizator obișnuit și căi de eroare luate drept accesibile.</p>
+  <div class="num">17</div>
+</section>
+
+<section class="slide">
+  <h2>Cât costă fiecare mod de a eticheta</h2>
+  <table style="margin-top:40px">
+    <tr><th style="width:430px">Metoda</th><th style="width:190px">per CVE</th><th style="width:270px">tot setul (24.804)</th><th>Observații</th></tr>
+    <tr><td>deepseek-flash, doar descrierea</td><td class="mono">~0,0001 $</td><td class="mono"><b>~2,90 $</b> (măsurat)</td><td style="font-size:18px">83–85% din input din cache</td></tr>
+    <tr><td>deepseek-flash, cu căutare</td><td class="mono">~0,0008 $</td><td class="mono">~19 $</td><td style="font-size:18px">în afara orelor de vârf; NVD fără cheie: ~16 h</td></tr>
+    <tr><td>cu căutare doar unde zice „unclear”</td><td class="mono">—</td><td class="mono"><b>~9 $</b></td><td style="font-size:18px">11.474 CVE-uri</td></tr>
+    <tr><td>Claude Opus 5.5, subagenți</td><td class="mono">~0,02–0,06 $</td><td>nepractic</td><td style="font-size:18px">estimare</td></tr>
+    <tr><td>o persoană</td><td class="mono">1–2 min</td><td class="mono">~500 h</td><td style="font-size:18px">trebuie să cunoască kernelul</td></tr>
+  </table>
+  <p style="margin-top:30px;font-size:21px"><b>Combinația:</b> bug_type și impact din descriere; attacker cu căutare doar unde modelul zice „unclear”; unde modelele nu sunt de acord, verifică un om.</p>
+  <div class="num">18</div>
+</section>
+
 <!-- 13 --------------------------------------------------------------------------------------------- -->
 <section class="slide" style="padding:0">
   <div style="display:flex;height:100%">
@@ -382,7 +502,7 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
       <img src="../img/agent-answer.png" style="width:100%;border:1px solid var(--rule);box-shadow:0 6px 24px rgba(0,0,0,.08)">
     </div>
   </div>
-  <div class="num">13</div>
+  <div class="num">19</div>
 </section>
 
 <!-- 14 --------------------------------------------------------------------------------------------- -->
@@ -390,13 +510,13 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
   <h2>Ce știm că nu e încă bine</h2>
   <table style="margin-top:44px">
     <tr><th style="width:520px">Problema</th><th style="width:250px">Cât de des</th><th>Ce facem</th></tr>
-    <tr><td>LLM-ul greșește câmpul <span class="mono" style="font-size:19px">attacker</span></td><td>43% din setul gold</td><td>reguli noi în ghid; diff-ul commit-ului ca informație în plus</td></tr>
-    <tr><td>Opus 5.5 a fost asistent la stabilirea etichetelor gold, deci echipa poate fi influențată de propunerile lui</td><td>toate cele 200</td><td>încă o persoană etichetează „orb” (fără propunerile modelului) ~50 din cele 200</td></tr>
+    <tr><td>LLM-ul greșește câmpul <span class="mono" style="font-size:19px">attacker</span></td><td>26% din gold (DeepSeek); 40% față de realitate</td><td>căutare în commit și cod pentru cele „unclear”; ghid corectat</td></tr>
+    <tr><td>Opus 5.5 a fost asistent la stabilirea etichetelor gold, deci echipa poate fi influențată de propunerile lui</td><td>toate cele 200</td><td>o persoană a etichetat „orb” 33; încă ~30 din etichetele schimbate în gold_real</td></tr>
     <tr><td>Ghidul a fost ajustat pe același set pe care testăm</td><td>toate scorurile</td><td>scorurile sunt probabil puțin optimiste; un set separat pentru ajustări</td></tr>
     <tr><td>Setul gold e 85% kernel.org: acuratețea pe CVE-urile vechi nu e măsurată</td><td>~3.700 CVE-uri</td><td>un eșantion gold și din CVE-urile vechi</td></tr>
     <tr><td>Căutarea după „Linux kernel” prinde și alt software (ex. OP-TEE)</td><td>~0,5% din gold</td><td>filtrare după sursă și text</td></tr>
   </table>
-  <div class="num">14</div>
+  <div class="num">20</div>
 </section>
 
 <!-- 15 --------------------------------------------------------------------------------------------- -->
@@ -406,17 +526,17 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
       <h1 style="font-size:96px">Ce<br>urmează</h1>
     </div>
     <div style="flex:1;border-top:2px solid var(--ink);margin-top:10px">
-      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">1</span><span>Un al doilea etichetator „orb”, ca să avem și acordul om–om.</span></div>
-      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">2</span><span>Diff-ul commit-ului de fix ca informație în plus pentru <span class="mono" style="font-size:21px">attacker</span>.</span></div>
-      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">3</span><span>Un clasificator mic, antrenat pe train, care etichetează gratuit <span style="white-space:nowrap">CVE-urile</span> noi.</span></div>
-      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">4</span><span>Actualizare periodică: peste 25 de CVE-uri noi pe zi.</span></div>
+      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">1</span><span>DeepSeek din nou pe tot setul, cu ghidul corectat (~3 $).</span></div>
+      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">2</span><span>Căutare în commit și cod pentru cele 11.474 de <span class="mono" style="font-size:21px">attacker: unclear</span> (~9 $).</span></div>
+      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">3</span><span>O persoană verifică „orb” ~30 din etichetele schimbate în gold_real.</span></div>
+      <div style="display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid var(--rule);font-size:24px"><span class="muted" style="font-size:18px;padding-top:4px">4</span><span>Un clasificator mic antrenat pe train; actualizare periodică (25 de CVE-uri noi pe zi).</span></div>
     </div>
   </div>
   <div style="position:absolute;left:96px;bottom:70px">
     <div class="small">Codul, datasheet-ul și etichetele:</div>
     <div class="mono" style="font-size:20px;margin-top:6px">github.com/tonyc973/<br>linux-kernel-cves</div>
   </div>
-  <div class="num">15</div>
+  <div class="num">21</div>
 </section>
 
 </body>
