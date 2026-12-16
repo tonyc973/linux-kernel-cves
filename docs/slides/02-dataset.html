@@ -377,7 +377,6 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
         <tr><td style="font-size:19px">gpt-4.1-mini</td><td class="mono">0,85</td><td class="mono">0,74</td><td class="mono">0,36</td></tr>
         <tr><td style="font-size:19px"><b>deepseek-flash</b></td><td class="mono"><b>0,87</b></td><td class="mono"><b>0,74</b></td><td class="mono"><b class="hi">0,61</b></td></tr>
         <tr><td style="font-size:19px">Claude Sonnet 5.5, „orb”</td><td class="mono">0,91</td><td class="mono">0,85</td><td class="mono">0,69</td></tr>
-        <tr><td style="font-size:19px">o persoană, „orb” (33 CVE)</td><td class="mono">0,93</td><td class="mono">0,78</td><td class="mono">0,44</td></tr>
       </table>
     </div>
     <div style="width:430px">
@@ -446,10 +445,9 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
     <tr><td>deepseek-flash</td><td class="mono">0,87 → 0,87</td><td class="mono">0,74 → 0,73</td><td class="mono">0,61 → <b>0,46</b></td></tr>
     <tr><td>gpt-4.1-mini</td><td class="mono">0,85 → 0,85</td><td class="mono">0,74 → 0,68</td><td class="mono">0,36 → <b>0,25</b></td></tr>
     <tr><td>Claude Sonnet 5.5, „orb”</td><td class="mono">0,91 → 0,90</td><td class="mono">0,85 → 0,79</td><td class="mono">0,69 → <b>0,49</b></td></tr>
-    <tr><td>o persoană, „orb” (33 CVE)</td><td class="mono">0,93 → 0,96</td><td class="mono">0,78 → 0,82</td><td class="mono">0,44 → <b class="hi">0,48</b></td></tr>
     <tr><td class="muted">setul gold original</td><td class="mono muted">1 → 0,98</td><td class="mono muted">1 → 0,87</td><td class="mono muted">1 → 0,65</td></tr>
   </table>
-  <p style="margin-top:34px;font-size:22px">Cine poate declanșa bug-ul e scris în cod, nu în descriere. Singura care urcă e persoana: a folosit ce știe despre kernel.</p>
+  <p style="margin-top:34px;font-size:22px">Cine poate declanșa bug-ul e scris în cod, nu în descriere.</p>
   <div class="num">16</div>
 </section>
 
@@ -505,7 +503,7 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
   <table style="margin-top:44px">
     <tr><th style="width:520px">Problema</th><th style="width:250px">Cât de des</th><th>Ce facem</th></tr>
     <tr><td>LLM-ul greșește câmpul <span class="mono" style="font-size:19px">attacker</span></td><td>26% din gold (DeepSeek); 40% față de realitate</td><td>căutare în commit și cod pentru cele „unclear”; ghid corectat</td></tr>
-    <tr><td>Opus 5.5 a fost asistent la stabilirea etichetelor gold, deci echipa poate fi influențată de propunerile lui</td><td>toate cele 200</td><td>o persoană a etichetat „orb” 33; încă ~30 din etichetele schimbate în gold_real</td></tr>
+    <tr><td>Opus 5.5 a fost asistent la stabilirea etichetelor gold, deci echipa poate fi influențată de propunerile lui</td><td>toate cele 200</td><td>o persoană etichetează „orb” ~50 din cele 200 și verifică gold_real</td></tr>
     <tr><td>Ghidul a fost ajustat pe același set pe care testăm</td><td>toate scorurile</td><td>scorurile sunt probabil puțin optimiste; un set separat pentru ajustări</td></tr>
     <tr><td>Setul gold e 85% kernel.org: acuratețea pe CVE-urile vechi nu e măsurată</td><td>~3.700 CVE-uri</td><td>un eșantion gold și din CVE-urile vechi</td></tr>
     <tr><td>Căutarea după „Linux kernel” prinde și alt software (ex. OP-TEE)</td><td>~0,5% din gold</td><td>filtrare după sursă și text</td></tr>
