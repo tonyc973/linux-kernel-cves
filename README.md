@@ -80,14 +80,76 @@ Every tool call also has a `why`: one sentence in which the model says what it l
 "Thinking". The page gets each step the moment it happens, through Server-Sent Events, so you can watch the loop
 work. Click a tool step to see the exact request the model sent and the result it got back.
 
-### Run it
+### Run it on your computer
 
-It needs `data/` (made by `collect.py` and `label.py llm`) and the OpenAI key in `.env`.
+You need **git**, **[uv](https://docs.astral.sh/uv/)** (it installs Python and the packages) and an **OpenAI API
+key** with a little credit on it (make one at https://platform.openai.com/api-keys). The commands are the same on
+Windows, macOS and Linux. Run them in a terminal.
+
+**0. Install uv** (once per computer), then close the terminal and open a new one:
 
 ```bash
-python server.py    # then open http://localhost:8000
-python agent.py "Explain CVE-2024-53104 and give me its fix commits."    # the same, in the terminal
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"   # Windows
+curl -LsSf https://astral.sh/uv/install.sh | sh                                     # macOS and Linux
 ```
+
+**1. Get the code**
+
+```bash
+git clone https://github.com/tonyc973/linux-kernel-cves.git
+cd linux-kernel-cves
+```
+
+**2. Make a virtual environment and install the packages.** The environment (the `.venv` folder) keeps this
+project's packages apart from the rest of your computer. uv downloads Python 3.12 if you do not have it.
+
+```bash
+uv venv --python 3.12
+uv pip install --python .venv -r requirements.txt
+```
+
+Every command below starts with `uv run --python .venv`: it runs Python from this environment, so you never need to
+activate it.
+
+**3. Download the data** (15 MB). The CVEs and their labels are not in git, because they are large. This puts
+`data/raw.jsonl` and `data/llm_labels.jsonl` in the folder, so you do not have to rebuild them (that would take an
+hour and cost about 10-15 dollars):
+
+```bash
+uv run --python .venv python -c "import io, urllib.request, zipfile; zipfile.ZipFile(io.BytesIO(urllib.request.urlopen('https://github.com/tonyc973/linux-kernel-cves/releases/download/data-2026-12-15/cve-data.zip').read())).extractall()"
+```
+
+**4. Add your OpenAI key.** Make a file named `.env` in the `linux-kernel-cves` folder, with this one line (your
+own key instead of `sk-...`). git ignores this file, so the key is never uploaded.
+
+```
+OPENAI_API_KEY=sk-...
+```
+
+**5. Start it**
+
+```bash
+uv run --python .venv python server.py
+```
+
+It prints `24455 CVEs loaded. Open http://localhost:8000`. Open that address in your browser and ask a question, for
+example *Show me exploited use-after-free bugs from 2024*. Press `Ctrl+C` in the terminal to stop the server.
+
+Or ask in the terminal, without the web page:
+
+```bash
+uv run --python .venv python agent.py "Explain CVE-2024-53104 and give me its fix commits."
+```
+
+**If something goes wrong**
+
+| you see | what to do |
+|---|---|
+| `No module named ...` | the packages are missing: run step 2 again, from inside the `linux-kernel-cves` folder |
+| `0 CVEs loaded` | the data is missing: run step 3, from inside the `linux-kernel-cves` folder |
+| `Missing credentials` | the `.env` file is missing or is in another folder (step 4) |
+| `insufficient_quota` or `invalid_api_key` on the page | the key is wrong, or its account has no credit |
+| `Address already in use` (on Windows: `WinError 10048`) | something else uses port 8000: close the other `server.py` |
 
 The code is short: [`agent.py`](agent.py) (tools and loop), [`server.py`](server.py) (web server, Python standard
 library only) and [`web/index.html`](web/index.html) (the page).
