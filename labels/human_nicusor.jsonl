@@ -1,0 +1,3 @@
+{"id": "CVE-2001-1399", "bug_type": "out-of-bounds", "attacker": "local-unprivileged", "impact": "memory-corruption"}
+{"id": "CVE-2005-0209", "bug_type": "missing-check", "attacker": "remote", "impact": "denial-of-service"}
+{"id": "CVE-2006-1066", "bug_type": "race", "attacker": "local-unprivileged", "impact": "denial-of-service"}
