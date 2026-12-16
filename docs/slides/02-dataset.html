@@ -116,7 +116,7 @@
 
       <rect x="330" y="40" width="250" height="120" fill="#f0f0f0"/>
       <text x="350" y="80" font-family="IBM Plex Mono" font-weight="600">label.py llm</text>
-      <text x="350" y="110" fill="#6f6f6f">gpt-4.1-mini, ghidul</text><text x="350" y="136" fill="#6f6f6f">ca prompt</text>
+      <text x="350" y="110" fill="#6f6f6f">deepseek-flash,</text><text x="350" y="136" fill="#6f6f6f">ghidul ca prompt</text>
 
       <rect x="660" y="40" width="250" height="120" fill="#f0f0f0"/>
       <text x="680" y="80" font-family="IBM Plex Mono" font-weight="600">label.py report</text>
@@ -143,7 +143,7 @@
       <path d="M582,330 L785,330 L785,164"/>
       <path d="M1119,162 L1119,266"/>
     </g>
-    <text x="0" y="450" font-size="17" fill="#6f6f6f">Totul rulează local, în Python. Fișierele mari (data/) nu sunt pe GitHub: se refac cu aceste comenzi.</text>
+    <text x="0" y="450" font-size="17" fill="#6f6f6f">Totul rulează local, în Python. Datele (data/) sunt și pe GitHub; se pot reface cu aceste comenzi.</text>
   </svg>
   <div class="num">4</div>
 </section>
@@ -161,7 +161,7 @@
       <div style="font-size:24px;line-height:1.45">
         <p style="margin:0 0 26px">Citești <b>doar descrierea</b>. Nu CWE-ul și nu CVSS-ul: sunt adesea greșite.</p>
         <p style="margin:0 0 26px">Dacă textul nu spune cine declanșează bug-ul, alegi <span class="mono hi" style="font-size:21px">unclear</span>. Nu ghicești.</p>
-        <p style="margin:0 0 26px"><span class="mono" style="font-size:21px">rmmod</span>, debugfs, mount, kexec cer root, deci sunt <span class="mono" style="font-size:21px">local-privileged</span>.</p>
+        <p style="margin:0 0 26px"><span class="mono" style="font-size:21px">rmmod</span>, debugfs, montarea unui disc, kexec cer root, deci sunt <span class="mono" style="font-size:21px">local-privileged</span>.</p>
         <p style="margin:0">Un use-after-free e <span class="mono" style="font-size:21px">memory-corruption</span>, chiar dacă descrierea arată doar un crash.</p>
       </div>
     </div>
@@ -355,8 +355,8 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
   <h2>Setul vine împărțit, iar testul e cel verificat de noi</h2>
   <table style="margin-top:52px">
     <tr><th style="width:240px">Split</th><th style="width:220px">CVE-uri</th><th>Etichete</th></tr>
-    <tr><td><b>Train</b></td><td class="mono">21.830</td><td>gpt-4.1-mini</td></tr>
-    <tr><td><b>Validation</b></td><td class="mono">2.425</td><td>gpt-4.1-mini</td></tr>
+    <tr><td><b>Train</b></td><td class="mono">22.143</td><td>deepseek-flash</td></tr>
+    <tr><td><b>Validation</b></td><td class="mono">2.461</td><td>deepseek-flash</td></tr>
     <tr><td><b>Test</b></td><td class="mono">200</td><td>setul gold, decis de echipă</td></tr>
   </table>
   <div class="row" style="margin-top:44px;gap:56px">
@@ -483,9 +483,9 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
   <div style="display:flex;height:100%">
     <div style="width:640px;padding:84px 40px 70px 96px">
       <h2 style="font-size:48px">Un agent răspunde la întrebări despre set, prin tool calling</h2>
-      <p style="margin-top:28px;font-size:20px">Cele 24.455 de CVE-uri nu încap într-un prompt. Modelul (gpt-4o-mini) doar <b>alege ce tool apelează și cu ce filtre</b>; codul nostru rulează tool-ul pe fișiere și îi trimite rezultatul, până are destul ca să răspundă.</p>
+      <p style="margin-top:28px;font-size:20px">Cele 24.804 de CVE-uri nu încap într-un prompt. Modelul (gpt-4o-mini) doar <b>alege ce tool apelează și cu ce filtre</b>; codul nostru rulează tool-ul pe fișiere și îi trimite rezultatul, până are destul ca să răspundă.</p>
       <table style="margin-top:20px">
-        <tr><td class="mono" style="font-size:17px;width:150px">search_cves</td><td style="font-size:17px">filtre: text, etichete, an, exploatat, scor NVD; numără după un câmp</td></tr>
+        <tr><td class="mono" style="font-size:17px;width:150px">search_cves</td><td style="font-size:17px">filtre: text, etichete (DeepSeek, gold unde există), an, exploatat, scor NVD; numără după un câmp</td></tr>
         <tr><td class="mono" style="font-size:17px">get_cve</td><td style="font-size:17px">un CVE complet, cu linkuri spre commit-urile de fix</td></tr>
       </table>
     </div>
