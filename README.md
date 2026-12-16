@@ -46,6 +46,10 @@ python label.py llm                # if the LLM is good enough: label everything
 python label.py split              # train/validation files for training a model; the test set is labels/gold.jsonl
 ```
 
+`python research.py IDS_FILE` labels the listed CVEs by what is true about the bug: DeepSeek may read the fix
+commit, kernel source and the NVD entry before answering. It costs ~9 times as much per CVE as `label.py llm`, but
+turns many `attacker: unclear` into a real answer. Results and costs: [docs/findings.md](docs/findings.md).
+
 ## Ask questions about the data
 
 A small demo of tool calling: you ask a question in plain English, and an LLM (gpt-4o-mini) answers it by searching
