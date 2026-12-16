@@ -15,7 +15,7 @@ python collect.py   # NVD -> data/raw.jsonl (about 5 minutes, no API key, standa
 pip install pytest && pytest
 ```
 
-`data/` is committed: `data/raw.jsonl` (37 MB) is the NVD snapshot of 16 December 2026 (24,804 CVEs) the labels
+`data/` is committed: `data/raw.jsonl` (37 MB) is the NVD snapshot (24,804 CVEs, newest published 10 December 2026) the labels
 were made from; running the script again gives a newer, larger one. `data/llm_labels_deepseek.jsonl` holds DeepSeek's
 labels for all of them, and `data/llm_labels_deepseek_research.jsonl` the 52 CVEs labelled with lookups.
 
