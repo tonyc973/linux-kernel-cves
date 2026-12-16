@@ -379,7 +379,6 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
         <tr><td style="font-size:19px">Claude Sonnet 5.5, „orb”</td><td class="mono">0,91</td><td class="mono">0,85</td><td class="mono">0,69</td></tr>
         <tr><td style="font-size:19px">o persoană, „orb” (33 CVE)</td><td class="mono">0,93</td><td class="mono">0,78</td><td class="mono">0,44</td></tr>
       </table>
-      <p class="small" style="margin-top:20px">„Orb” = fără să vadă etichetele gold sau ale altui model. Sonnet nu e o dovadă independentă: etichetele gold au fost propuse tot de un model Claude.</p>
     </div>
     <div style="width:430px">
       <div class="panel" style="padding:30px 34px">
@@ -409,7 +408,6 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
         <div style="display:grid;grid-template-columns:170px 1fr 120px;gap:14px;align-items:center;margin:14px 0"><span class="label-mono">physical-dev.</span><div><div style="height:16px;width:13%;background:#a8a8a8"></div><div style="height:16px;width:8%;background:#161616;margin-top:3px"></div></div><span class="mono" style="font-size:17px">7,0 → 4,4</span></div>
         <div style="display:grid;grid-template-columns:170px 1fr 120px;gap:14px;align-items:center;margin:14px 0"><span class="label-mono">remote</span><div><div style="height:16px;width:7%;background:#a8a8a8"></div><div style="height:16px;width:13%;background:#161616;margin-top:3px"></div></div><span class="mono" style="font-size:17px">3,7 → 6,8</span></div>
       </div>
-      <p class="small" style="margin-top:18px">La bug_type și impact, nicio valoare nu se mută cu mai mult de 3,5 puncte.</p>
     </div>
     <div style="width:430px">
       <div class="small">Pe cele 200 de CVE-uri gold, aceeași etichetă la ambele modele:</div>
@@ -430,13 +428,11 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
     <div style="flex:1;font-size:21px">
       <div style="display:grid;grid-template-columns:44px 1fr;gap:4px"><span class="check">1</span><div>Claude Opus 5.5 a reverificat cele <b>206 câmpuri</b> unde cineva nu era de acord cu gold, uitându-se la commit-ul de fix când descrierea nu ajungea.<div class="muted" style="margin-top:6px">→ 46 încalcă propriul ghid; 50 sunt greșite față de bug-ul real.</div></div></div>
       <div style="display:grid;grid-template-columns:44px 1fr;gap:4px;margin-top:30px"><span class="check">2</span><div>A verificat în cod și cele <b>52 de <span class="mono" style="font-size:19px">attacker: unclear</span></b> necontestate.<div class="muted" style="margin-top:6px">→ 25 nu erau neclare: 12 local-unprivileged, 10 local-privileged, 2 remote, 1 physical-device.</div></div></div>
-      <p class="small" style="margin-top:34px">Am corectat și patru reguli din ghid: montarea în user namespace, convenția de namespace pentru hardware real, citirea out-of-bounds care nu iese din kernel, bug-urile latente.</p>
     </div>
     <div class="panel" style="width:420px;padding:36px">
       <div style="font-family:'IBM Plex Sans Condensed';font-weight:700;font-size:84px;line-height:1">75 <span style="font-size:40px" class="muted">/ 600</span></div>
       <div style="font-size:20px;margin-top:8px">etichete schimbate, în <span class="mono" style="font-size:17px">labels/gold_real.jsonl</span>: ce e adevărat despre bug, nu doar ce spune descrierea</div>
       <div style="font-size:20px;margin-top:22px"><span class="mono" style="font-size:18px">attacker: unclear</span> &nbsp;91 → <b>47</b></div>
-      <div class="small" style="margin-top:22px">Setul gold original rămâne neschimbat. Fiecare schimbare are dovada și motivul ei.</div>
     </div>
   </div>
   <div class="num">15</div>
@@ -468,7 +464,6 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
     <tr><td>impact corect</td><td class="mono">36 / 52</td><td class="mono">40 / 52</td></tr>
     <tr><td>cost pentru cele 52</td><td class="mono">0,0045 $</td><td class="mono">0,040 $ &nbsp;(~9×)</td></tr>
   </table>
-  <p class="small" style="margin-top:22px">„Corect” = de acord cu Opus, iar 36 din cele 52 de verdicte au încredere medie sau mică. Greșelile: mai ales granița root / utilizator obișnuit și căi de eroare luate drept accesibile.</p>
   <div class="num">17</div>
 </section>
 
@@ -496,7 +491,6 @@ Done: 22255 labelled, <span class="hi">0 failed</span></pre>
         <tr><td class="mono" style="font-size:17px;width:150px">search_cves</td><td style="font-size:17px">filtre: text, etichete, an, exploatat, scor NVD; numără după un câmp</td></tr>
         <tr><td class="mono" style="font-size:17px">get_cve</td><td style="font-size:17px">un CVE complet, cu linkuri spre commit-urile de fix</td></tr>
       </table>
-      <p class="small" style="margin-top:18px">Pagina primește fiecare pas live, prin Server-Sent Events.</p>
     </div>
     <div class="panel" style="flex:1;padding:72px 56px;display:flex;align-items:center">
       <img src="../img/agent-answer.png" style="width:100%;border:1px solid var(--rule);box-shadow:0 6px 24px rgba(0,0,0,.08)">
