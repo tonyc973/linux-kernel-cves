@@ -8,9 +8,9 @@ kind of bug it is, who can trigger it, and what an attacker can get out of it.
   sensitive data, schema, and how we will show it is useful.
 - **A sample**: [`docs/sample.jsonl`](docs/sample.jsonl): 30 real records.
 
-**The agent in one minute** (silent, with captions; click to play):
+**The agent in one minute** (silent, with captions):
 
-[![Ask the Kernel: a one-minute film about the CVE agent](docs/img/agent-film-poster.jpg)](docs/video/agent-film.mp4)
+https://github.com/user-attachments/assets/fd629bca-fcac-4b73-9349-250b29b86481
 
 ## Rebuild the data
 
