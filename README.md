@@ -50,6 +50,24 @@ python label.py split              # train/validation files for training a model
 commit, kernel source and the NVD entry before answering. It costs ~9 times as much per CVE as `label.py llm`, but
 turns many `attacker: unclear` into a real answer. Results and costs: [docs/findings.md](docs/findings.md).
 
+## Gold labels: two versions
+
+| file | what the labels say | made by |
+|---|---|---|
+| `labels/gold.jsonl` | what the description supports (the guide's rule), with some outside knowledge mixed in | the team, from Claude Opus 5.5's proposals |
+| `labels/gold_real.jsonl` | what is true about the bug, from the fix commit and the kernel code | the same, then 258 of the 600 fields re-checked by Claude Opus 5.5 against the code |
+
+Use `gold_real.jsonl` to judge labels for triage (who can really trigger the bug), and `gold.jsonl` to judge how well
+a model follows the guide. Each `gold_real` record says which fields were re-checked (`checked_against_reality`) and
+the old gold value of every label that changed (`was_in_gold`); `labels/gold_review_claude-opus-5-5.jsonl` has the
+evidence, confidence and reason for each check. Re-checked: every field another annotator disputed (206) and every
+undisputed `attacker: unclear` (52). The other 342 fields are the original gold labels.
+
+Most changes are `attacker`: the description often does not say who can reach the code, but the code does (`unclear`
+falls from 91 to 47). A model that reads only the description cannot know this, so it scores lower against
+`gold_real` (deepseek-flash `attacker` kappa: 0.61 against gold, 0.46 against gold_real).
+`labels/agreement.md` compares every set of labels with both versions.
+
 ## Ask questions about the data
 
 A small demo of tool calling: you ask a question in plain English, and an LLM (gpt-4o-mini) answers it by searching

@@ -13,6 +13,7 @@ Files named here are on these local branches (none pushed):
 | `claude-blind-labels` | Claude Sonnet 5.5's blind labels, `compare.py`, Claude Opus 5.5's review of disputed gold |
 | `gold-reality` | the above plus `labels/gold_real.jsonl` (the reality version of gold) |
 | `local-labelling-fixes` | older fixes (dedup in `collect.py`, a `check` command); not merged |
+| `labelling-combined` | the pieces chosen to keep: DeepSeek labeller, `research.py`, this file, the Opus review, `gold_real`, the reports, the sample fix, your blind labels, and the fixed guide |
 
 ## 1. Who agrees with gold (description-only labels)
 
@@ -73,7 +74,8 @@ checked and the old value of every changed label; the review file has the eviden
 Every model loses on `attacker` against reality: the answer is often not in the description. You are the only
 annotator who gains.
 
-**Problems found in the guide** (worth fixing before more labelling):
+**Problems found in the guide** (fixed in `docs/labeling-guide.md` on `labelling-combined`; every label above was
+made with the old guide):
 - Rule 2 (mounting needs root) conflicts with the user-namespace convention: an ordinary user can mount many file
   systems inside a user namespace.
 - The user-namespace convention is applied too widely, e.g. to Wi-Fi ioctls and ovpn's `GENL_ADMIN_PERM`, which
@@ -141,8 +143,8 @@ prices on 2026-12-16.
 3. **Use disagreement as a confidence signal.** Where plain DeepSeek, research DeepSeek and (on gold) Sonnet agree,
    trust the label. Where they don't, flag it: those are the cases that needed Opus or a person in sections 3–4. Spend
    expensive review only there.
-4. **Fix the guide first** (section 3's four problems), then re-run plain DeepSeek: it costs ~$3, and every later
-   comparison gets cleaner.
+4. **Re-run plain DeepSeek with the fixed guide** (the four problems in section 3 are fixed on `labelling-combined`):
+   it costs ~$3, and every later comparison gets cleaner. Gold still follows the old guide on those four points.
 5. **Ask a person for a small blind check of `gold_real`**: about 30 of the changed `attacker` labels. That is the
    only way to know whether Claude-checked gold is right, rather than only consistent with Claude.
 6. **Then run the ranking evaluation** (the 106 CISA-exploited CVEs vs CVSS) with the combined labels, once with
