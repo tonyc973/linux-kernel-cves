@@ -37,8 +37,8 @@ Choose the **least privileged** attacker that the description supports, on a nor
 | value | use it when |
 |---|---|
 | `remote` | someone over a network or radio link, without an account on the machine: crafted packets, a malicious server or peer, Wi-Fi, Bluetooth |
-| `local-unprivileged` | an ordinary local user or program, with no special rights. **Convention:** bugs that need `CAP_NET_ADMIN` or another capability an ordinary user can get inside a user namespace (netfilter / nftables, traffic control, most network configuration) also count here |
-| `local-privileged` | someone who is already root or has a real capability: loading modules, writing root-only files in `/sys` or `/proc`, mounting a crafted filesystem image |
+| `local-unprivileged` | an ordinary local user or program, with no special rights. **Convention:** bugs that need `CAP_NET_ADMIN` or another capability an ordinary user can get inside a user namespace also count here, but only for things that user can create inside it: netfilter / nftables, traffic control, routing, virtual network interfaces (veth, bridge, tun), and the filesystems listed in rule 2 |
+| `local-privileged` | someone who is already root or has a real capability (one in the initial namespace): loading modules, writing root-only files in `/sys` or `/proc`, mounting a crafted filesystem image, configuring real hardware |
 | `physical-device` | a malicious or broken piece of hardware: a USB device, a crafted device descriptor, malicious firmware, a device plugged in |
 | `unclear` | the description does not say how the bug is reached, e.g. an error path in driver probe/remove, a failed memory allocation, or a hardware fault |
 
@@ -50,8 +50,13 @@ attacker. Use these rules, in order:
    `cat ...`). Do **not** infer the attacker from the subsystem name alone ("it is a network driver, so it must be
    remote" is a guess).
 2. These always need root, so they are `local-privileged`: removing or loading a module (`rmmod`, driver unload),
-   debugfs, kexec, mounting or unmounting a filesystem, ftrace/kprobes, configuring a physical network card
-   (`ethtool`, device reset), writing to `sysfs` driver files.
+   debugfs, kexec, ftrace/kprobes, writing to `sysfs` driver files, and mounting a filesystem stored on a disk or an
+   image (ext4, xfs, btrfs, ntfs, hfs and other block filesystems). Configuring a real network card or wireless
+   device (`ethtool`, `iw`, Wi-Fi or Bluetooth management, device reset) is also `local-privileged`: the device
+   belongs to the initial namespace, so the user-namespace convention does not apply. The same holds for generic
+   netlink commands marked `GENL_ADMIN_PERM`.
+   The exception: filesystems an ordinary user can mount inside a user namespace (tmpfs, overlayfs, FUSE, proc,
+   sysfs, cgroup, mqueue) are `local-unprivileged`.
 3. A bug reached only through a failed allocation, a probe or remove error path, a firmware or hardware fault, a
    hypervisor or an untrusted host is `unclear`.
 4. A crafted filesystem image is `local-privileged`, unless the description says it can come in on a USB stick or
@@ -75,12 +80,18 @@ Rules for the common hard cases:
 
 1. **Label the memory error, not only the symptom.** A use-after-free, double free or out-of-bounds write is
    `memory-corruption`, even when the description only reports a crash.
-2. An out-of-bounds read is `information-leak`, unless the description says it is harmless (then `none`).
+2. An out-of-bounds read is `information-leak` only if the data read can reach the attacker: copied to user space,
+   sent in a packet, shown in a file or log. An over-read that stays inside the kernel (for example a KASAN
+   `slab-out-of-bounds` read reported as a crash) is `denial-of-service`. If the description says it is harmless,
+   use `none`.
 3. A memory leak, `WARN`, `BUG`, hang, deadlock, stall or infinite loop is `denial-of-service`, **not** `none`.
 4. Use `none` only when the description says the effect is harmless, or the fix is cosmetic, a build fix, a
    statistics or log-message fix, or code that only runs in tests (KUnit, unittests). A fix that removes a `WARN`
    because the warning itself was wrong is also `none`.
-5. Getting around a security restriction (a permission, an ACL, a lock bit) without gaining privileges has no value
+5. A **latent** bug, which the description says cannot be triggered today ("no caller does this yet", "theoretical",
+   "in preparation for", hardening found by code review with no way to reach it), still gets its `bug_type`, but
+   `impact: none` and `attacker: unclear`. "Potential" or "possible" alone does not make a bug latent.
+6. Getting around a security restriction (a permission, an ACL, a lock bit) without gaining privileges has no value
    of its own: choose `unclear`.
 
 ## Three worked examples
