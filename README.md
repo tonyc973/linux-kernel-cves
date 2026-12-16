@@ -7,6 +7,8 @@ kind of bug it is, who can trigger it, and what an attacker can get out of it.
 - **The proposal**: [`docs/data-proposal.md`](docs/data-proposal.md): why this dataset, sources and licenses,
   sensitive data, schema, and how we will show it is useful.
 - **A sample**: [`docs/sample.jsonl`](docs/sample.jsonl): 30 real records.
+- **Kernel case studies**: [`docs/cve-case-studies.md`](docs/cve-case-studies.md): the bugs behind the slide 9
+  examples, their access requirements, and what the available evidence establishes.
 
 **The agent in one minute** (silent, with captions):
 
