@@ -1,4 +1,5 @@
-openai>=1.40         # label.py: the LLM that labels the CVEs
-python-dotenv>=1.0   # label.py: reads OPENAI_API_KEY from .env
+openai>=1.40         # label.py: talks to the LLM that labels the CVEs (DeepSeek or OpenAI)
+python-dotenv>=1.0   # label.py: reads DEEPSEEK_API_KEY / OPENAI_API_KEY from .env
+pydantic>=2.0        # label.py: the shape of the LLM's answer
 scikit-learn>=1.4    # label.py: Cohen's kappa and F1
 pytest

@@ -1,4 +1,4 @@
-from collect import parse
+from collect import parse, write_sample
 
 KERNEL_ORG = "416baaa9-dc9f-4396-8d5f-8c081fb06d67"
 CISA = "134c704f-9b21-4f2e-91b3-4a467353bcc0"
@@ -46,3 +46,13 @@ def test_parse_an_old_style_cve_without_scores():
     c = parse(old)
     assert (c["source"], c["title"], c["subsystem"]) == ("MITRE", None, None)
     assert (c["cvss"], c["exploitation"], c["cwes"], c["fix_commits"]) == ({}, None, [], [])
+
+
+def test_the_sample_is_written_once(tmp_path):
+    cves = [{"id": f"CVE-2026-{n:04}"} for n in range(40)]
+    path = tmp_path / "sample.jsonl"
+    write_sample(cves, path)
+    assert len(path.read_text().splitlines()) == 30
+    path.write_text("kept\n")
+    write_sample(cves, path)
+    assert path.read_text() == "kept\n"

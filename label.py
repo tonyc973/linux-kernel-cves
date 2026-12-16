@@ -11,33 +11,68 @@ Four commands, run in this order:
 
 The LLM and the people follow the same rules: docs/labeling-guide.md is sent to the LLM word for word.
 Every command can be stopped at any time (Ctrl+C, or q) and continues where it stopped when run again.
+
+Which LLM: DeepSeek (deepseek-flash) by default, or OpenAI (gpt-4.1-mini) with LLM_PROVIDER=openai, in .env or
+on the command line. Each provider has its own label file and report, so their labels never mix.
 """
 import argparse
 import json
+import os
 import random
 import sys
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from itertools import combinations
 from pathlib import Path
 from typing import Literal, get_args
 
-from pydantic import BaseModel
+from dotenv import load_dotenv
+from pydantic import BaseModel, ValidationError
 from sklearn.metrics import cohen_kappa_score, f1_score
 
-MODEL = "gpt-4.1-mini"  # follows the labeling guide better than gpt-4o-mini (see labels/report.md)
-WORKERS = 8             # requests sent to the API at the same time
+load_dotenv()           # reads the API key, and LLM_PROVIDER if it is set, from the .env file
+
 MAX_CHARS = 4000        # longer descriptions (long crash logs) are cut, to keep the cost low
 GOLD_SIZE = 200         # how many CVEs the people label by hand
 SEED = 42               # fixes which CVEs end up in the gold sample
 
 GUIDE = Path("docs/labeling-guide.md")
 RAW = Path("data/raw.jsonl")                 # made by collect.py
-LLM_LABELS = Path("data/llm_labels.jsonl")   # not committed: it can be rebuilt with `python label.py llm`
 LABELS = Path("labels")                      # committed: the hand labels are work that cannot be redone by a script
 GOLD_CVES = LABELS / "gold_cves.jsonl"     # the CVEs people label, with their full text
 GOLD = LABELS / "gold.jsonl"
-REPORT = LABELS / "report.md"
+
+# The LLMs that can label. Both speak the OpenAI API, so the same `openai` package talks to both.
+PROVIDERS = {
+    "deepseek": {
+        "model": "deepseek-flash",           # DeepSeek V4.1 Flash; its cheapest model (deepseek-chat was retired)
+        "base_url": "https://api.deepseek.com",
+        "key": "DEEPSEEK_API_KEY",
+        "workers": 32,                       # DeepSeek allows 2,500 requests at once; 32 is plenty
+        "labels": Path("data/llm_labels_deepseek.jsonl"),
+        "report": LABELS / "report_deepseek.md",
+        "prices": (0.006, 0.3, 1.2),         # dollars per million tokens at peak: cached input, other input, output.
+                                             # Off-peak is half. Checked on api-docs.deepseek.com in Dec 2026.
+    },
+    "openai": {
+        "model": "gpt-4.1-mini",             # follows the labeling guide better than gpt-4o-mini (see labels/report.md)
+        "base_url": None,                    # the OpenAI default
+        "key": "OPENAI_API_KEY",
+        "workers": 8,
+        "labels": Path("data/llm_labels.jsonl"),
+        "report": LABELS / "report.md",
+        "prices": None,                      # not tracked here
+    },
+}
+PROVIDER = os.environ.get("LLM_PROVIDER", "deepseek").lower()
+if PROVIDER not in PROVIDERS:
+    raise SystemExit(f"LLM_PROVIDER must be one of {', '.join(PROVIDERS)}, not {PROVIDER!r}")
+MODEL = PROVIDERS[PROVIDER]["model"]
+WORKERS = PROVIDERS[PROVIDER]["workers"]    # requests sent to the API at the same time
+LLM_LABELS = PROVIDERS[PROVIDER]["labels"]  # the DeepSeek file is committed; the OpenAI one can be rebuilt
+REPORT = PROVIDERS[PROVIDER]["report"]
 TRAIN = Path("data/train.jsonl")             # for anyone who wants to train a model on the LLM labels
 VALIDATION = Path("data/validation.jsonl")
 VALIDATION_SHARE = 0.1
@@ -52,7 +87,8 @@ Impact = Literal["privilege-escalation", "memory-corruption", "information-leak"
 
 
 class Labels(BaseModel):
-    """The answer the LLM must give. The API forces the reply into exactly this shape, so it is always valid."""
+    """The answer the LLM must give. OpenAI forces the reply into exactly this shape; DeepSeek cannot, so its reply
+    is checked against it and asked again if it does not fit (see ask_deepseek)."""
     reason: str  # asked first, so the model explains before it decides; also helps us check its answers
     bug_type: BugType
     attacker: Attacker
@@ -95,45 +131,148 @@ def ids_in(path):
 # Command 1: the LLM labels every CVE
 # ---------------------------------------------------------------------------------------------------------------
 
-def ask_llm(client, cve):
-    """Send one CVE description to the LLM and return its labels as a record."""
+# DeepSeek has no way to force a JSON schema, only "some JSON". Its docs ask for the word "json" and an example in
+# the prompt, so this is added after the guide. The guide itself is still sent word for word.
+JSON_FORMAT = """
+
+## Answer format
+
+Answer with one JSON object and nothing else, with exactly these keys in this order:
+{"reason": "<one or two sentences: what in the description decided each label>", "bug_type": "<value>",
+ "attacker": "<value>", "impact": "<value>"}
+Use only the values listed in the tables above. Example:
+{"reason": "The text names out-of-bounds writes; a USB camera sends the frame descriptors; an out-of-bounds write
+corrupts memory and no privileges are mentioned.", "bug_type": "out-of-bounds", "attacker": "physical-device",
+ "impact": "memory-corruption"}
+"""
+
+
+def make_client():
+    """An API client for the chosen provider. It waits and retries by itself on network errors and rate limits."""
+    from openai import OpenAI
+    settings = PROVIDERS[PROVIDER]
+    key = os.environ.get(settings["key"])
+    if not key:
+        sys.exit(f"LLM_PROVIDER is {PROVIDER}: put {settings['key']}=... in the .env file (it is never committed).")
+    return OpenAI(api_key=key, base_url=settings["base_url"], max_retries=5)
+
+
+def system_prompt():
+    """The same text, byte for byte, in every request: the API caches the start of a request, and a cached start
+    costs a fiftieth of the normal input price. The CVE description, which changes, always comes after it."""
+    guide = GUIDE.read_text(encoding="utf-8")
+    return guide + JSON_FORMAT if PROVIDER == "deepseek" else guide
+
+
+def tokens_used(reply):
+    """How many input tokens came from the cache, how many did not, and how many output tokens the reply cost."""
+    usage = getattr(reply, "usage", None)
+    if usage is None:
+        return Counter()
+    cached = getattr(usage, "prompt_cache_hit_tokens", None)  # DeepSeek's name for it
+    if cached is None:                                        # OpenAI's
+        cached = getattr(getattr(usage, "prompt_tokens_details", None), "cached_tokens", 0)
+    cached = cached or 0
+    return Counter(cached=cached, uncached=usage.prompt_tokens - cached, output=usage.completion_tokens)
+
+
+def ask_openai(client, description, system):
     reply = client.chat.completions.parse(
         model=MODEL,
         temperature=0,  # always pick the most likely answer, so a re-run gives (almost) the same labels
-        messages=[{"role": "system", "content": GUIDE.read_text(encoding="utf-8")},
-                  {"role": "user", "content": cve["description"][:MAX_CHARS]}],
+        messages=[{"role": "system", "content": system},
+                  {"role": "user", "content": description}],
         response_format=Labels,
     )
     labels = reply.choices[0].message.parsed
     if labels is None:  # the model refused to answer
         raise ValueError(reply.choices[0].message.refusal)
-    return {"id": cve["id"], **labels.model_dump(), "model": MODEL}
+    return labels, tokens_used(reply)
+
+
+def ask_deepseek(client, description, system, tries=3):
+    error, used = None, Counter()
+    for attempt in range(tries):
+        reply = client.chat.completions.create(
+            model=MODEL,
+            # 0 = always the most likely answer. If that answer was not valid, asking again at 0 would most likely
+            # give the same invalid answer, so the retries allow a little variation.
+            temperature=0 if attempt == 0 else 0.5,
+            max_tokens=800,  # a reason and three labels need ~150; the limit only stops a runaway reply
+            response_format={"type": "json_object"},
+            extra_body={"thinking": {"type": "disabled"}},  # deepseek-flash thinks by default: slower, dearer,
+                                                            # and not needed to pick three labels
+            messages=[{"role": "system", "content": system},
+                      {"role": "user", "content": description}],
+        )
+        used += tokens_used(reply)
+        try:  # the docs warn the reply can be blank or cut off; both fail here and are asked again
+            return Labels.model_validate_json(reply.choices[0].message.content or ""), used
+        except ValidationError as invalid:
+            error = invalid
+    raise ValueError(f"no valid answer after {tries} tries: {error}")
+
+
+def ask_llm(client, cve, system=None):
+    """Send one CVE description to the LLM. Returns its labels as a record, and the tokens it used."""
+    ask = ask_deepseek if PROVIDER == "deepseek" else ask_openai
+    labels, used = ask(client, cve["description"][:MAX_CHARS], system or system_prompt())
+    return {"id": cve["id"], **labels.model_dump(), "model": MODEL}, used
+
+
+def is_peak(now):
+    """DeepSeek's peak hours: 01-04 and 06-10 UTC, Monday to Friday (Chinese public holidays are not counted)."""
+    return now.weekday() < 5 and (1 <= now.hour < 4 or 6 <= now.hour < 10)
+
+
+def cost(used, prices, peak):
+    """Dollars for the tokens used, or None if the prices are not known."""
+    if not prices:
+        return None
+    rates = [price if peak else price / 2 for price in prices]
+    return sum(used[kind] * rate for kind, rate in zip(("cached", "uncached", "output"), rates)) / 1e6
 
 
 def label_with_llm(limit=None, gold_only=False):
-    from dotenv import load_dotenv
-    from openai import OpenAI
-
-    load_dotenv()  # reads OPENAI_API_KEY from the .env file
-    client = OpenAI(max_retries=5)  # waits and retries by itself on network errors and rate limits
+    client = make_client()
+    system = system_prompt()  # read once, so every request starts with exactly the same text
 
     cves = gold_cves() if gold_only else read_jsonl(RAW)  # --gold: the same text the people saw
     done = ids_in(LLM_LABELS)
     todo = [cve for cve in cves if cve["id"] not in done][:limit]
     print(f"{len(done)} CVEs already labelled, {len(todo)} to go, with {MODEL}.")
 
-    failed = 0
-    with ThreadPoolExecutor(WORKERS) as pool:  # several requests at once: about an hour instead of six
-        jobs = {pool.submit(ask_llm, client, cve): cve["id"] for cve in todo}
-        for n, job in enumerate(as_completed(jobs), start=1):
-            try:
-                append_jsonl(LLM_LABELS, job.result())  # only this loop writes to the file, so no lock is needed
-            except Exception as error:
-                failed += 1
-                print(f"  {jobs[job]} failed ({error}); it will be retried on the next run")
-            if n % 100 == 0 or n == len(todo):
+    used, failed = Counter(), 0
+
+    def save(cve_id, job):
+        nonlocal used, failed
+        try:
+            record, tokens = job.result()
+            append_jsonl(LLM_LABELS, record)  # only the main thread writes to the file, so no lock is needed
+            used += tokens
+        except Exception as error:
+            failed += 1
+            print(f"  {cve_id} failed ({error}); it will be retried on the next run")
+
+    with ThreadPoolExecutor(WORKERS) as pool:  # several requests at once: minutes instead of hours
+        if todo:
+            # The cache only holds a prompt's start after one request has used it, and building it takes a few
+            # seconds. So one request goes first; the rest then find the guide already cached.
+            save(todo[0]["id"], pool.submit(ask_llm, client, todo[0], system))
+            time.sleep(5 if len(todo) > 1 else 0)
+        jobs = {pool.submit(ask_llm, client, cve, system): cve["id"] for cve in todo[1:]}
+        for n, job in enumerate(as_completed(jobs), start=2):
+            save(jobs[job], job)
+            if n % 1000 == 0 or n == len(todo):
                 print(f"  {n}/{len(todo)}")
     print(f"Done: {len(todo) - failed} labelled, {failed} failed -> {LLM_LABELS}")
+
+    total = used["cached"] + used["uncached"]
+    if total:
+        peak = is_peak(datetime.now(timezone.utc))
+        dollars = cost(used, PROVIDERS[PROVIDER]["prices"], peak)
+        print(f"Tokens: {total:,} input ({used['cached'] / total:.0%} from the cache), {used['output']:,} output"
+              + (f"; about ${dollars:.2f} at {'peak' if peak else 'off-peak'} prices" if dollars is not None else ""))
 
 
 # ---------------------------------------------------------------------------------------------------------------

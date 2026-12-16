@@ -1,5 +1,12 @@
-data/
+data/*
+# kept: the NVD snapshot the labels were made from (NVD changes every day), and the DeepSeek labels
+# (rebuilding them costs money and the results change a little each run)
+!data/raw.jsonl
+!data/llm_labels_deepseek.jsonl
+!data/llm_labels_deepseek_research.jsonl
 __pycache__/
 .pytest_cache/
 .venv/
 .env
+# speaker notes, kept local
+docs/slides/*voiceover*.md

@@ -1,5 +1,5 @@
 """Download every CVE whose description mentions the Linux kernel from the NVD API -> data/raw.jsonl
-and write a small random sample of it to docs/sample.jsonl. No API key needed; takes a few minutes.
+and, the first time, a small random sample of it to docs/sample.jsonl. No API key needed; takes a few minutes.
 data/raw.jsonl is not committed (tens of MB): run this script to rebuild it."""
 import json
 import random
@@ -8,6 +8,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 API = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 KEYWORD = "Linux kernel"
@@ -15,6 +16,7 @@ HEADER = "In the Linux kernel, the following vulnerability has been resolved:"  
 SOURCES = {"nvd@nist.gov": "NVD", "416baaa9-dc9f-4396-8d5f-8c081fb06d67": "kernel.org",
            "134c704f-9b21-4f2e-91b3-4a467353bcc0": "CISA-ADP", "cve@mitre.org": "MITRE", "secalert@redhat.com": "Red Hat"}
 FIX_URL = "https://git.kernel.org/stable/c/"
+SAMPLE = Path("docs/sample.jsonl")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")  # developers' addresses in commit messages: personal data
 
 
@@ -66,11 +68,21 @@ def parse(item):
     }
 
 
+def write_sample(cves, path=SAMPLE):
+    """Write the 30-record sample only once: the proposal describes the one drawn from the October 2026 snapshot,
+    and a later download (with more CVEs) would otherwise replace it."""
+    if path.exists():
+        print(f"{path} already exists: kept as it is (delete it to draw a new sample)")
+        return
+    with open(path, "w") as f:
+        f.writelines(json.dumps(c) + "\n" for c in sorted(random.Random(42).sample(cves, 30), key=lambda c: c["id"]))
+    print(f"30 random CVEs -> {path}")
+
+
 if __name__ == "__main__":
     cves = [parse(i) for i in fetch(KEYWORD) if i["cve"]["vulnStatus"] != "Rejected"]
     cves.sort(key=lambda c: c["id"])
     with open("data/raw.jsonl", "w") as f:
         f.writelines(json.dumps(c) + "\n" for c in cves)
-    with open("docs/sample.jsonl", "w") as f:
-        f.writelines(json.dumps(c) + "\n" for c in sorted(random.Random(42).sample(cves, 30), key=lambda c: c["id"]))
-    print(f"{len(cves)} CVEs -> data/raw.jsonl, 30 of them -> docs/sample.jsonl")
+    print(f"{len(cves)} CVEs -> data/raw.jsonl")
+    write_sample(cves)
