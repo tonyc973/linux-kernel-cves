@@ -83,8 +83,7 @@ work. Click a tool step to see the exact request the model sent and the result i
 ### Run it on your computer
 
 You need **git**, **[uv](https://docs.astral.sh/uv/)** (it installs Python and the packages) and an **OpenAI API
-key** with a little credit on it (make one at https://platform.openai.com/api-keys). The commands are the same on
-Windows, macOS and Linux. Run them in a terminal.
+key**. The commands are the same on Windows, macOS and Linux. Run them in a terminal.
 
 **0. Install uv** (once per computer), then close the terminal and open a new one:
 
@@ -112,8 +111,7 @@ Every command below starts with `uv run --python .venv`: it runs Python from thi
 activate it.
 
 **3. Download the data** (15 MB). The CVEs and their labels are not in git, because they are large. This puts
-`data/raw.jsonl` and `data/llm_labels.jsonl` in the folder, so you do not have to rebuild them (that would take an
-hour and cost about 10-15 dollars):
+`data/raw.jsonl` and `data/llm_labels.jsonl` in the folder, so you do not have to rebuild them:
 
 ```bash
 uv run --python .venv python -c "import io, urllib.request, zipfile; zipfile.ZipFile(io.BytesIO(urllib.request.urlopen('https://github.com/tonyc973/linux-kernel-cves/releases/download/data-2026-12-15/cve-data.zip').read())).extractall()"
