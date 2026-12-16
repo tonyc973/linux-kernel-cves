@@ -180,14 +180,22 @@ listed with the model's reason in `labels/report.md`.
 
 `attacker` is the hardest field, because the description rarely says who can trigger the bug. The model fails in
 two opposite ways:
-- **It misses knowledge that is not in the text.** The most common error (23 cases) is gold `local-privileged`
-  and LLM `unclear`. For example, CVE-2023-53514 only says the bug happens on "module unloading". Anyone who knows
-  the kernel knows that only root can unload a module, so the answer is `local-privileged`. The model does not
-  make this link and answers `unclear`.
+
+- **It does not consistently apply access requirements.** The most common error (23 cases) is gold
+  `local-privileged` and LLM `unclear`. CVE-2023-53514 describes device-name allocations left behind during
+  cleanup before module unloading. The module-unloading route requires `CAP_SYS_MODULE`, supporting
+  `local-privileged` for that route; the LLM answered `unclear`.
+  See the [`delete_module(2)` permission check](https://man7.org/linux/man-pages/man2/delete_module.2.html).
 - **It guesses too much.** For CVE-2018-11836, a bug in a WLAN driver, the model answered `remote` because "WLAN
   functions typically handle network packets from remote sources". The text does not say this, so it is a guess.
   For CVE-2021-47089, the bug is triggered by running `cat` on a debug file. The model said any local user can run
-  `cat` (`local-unprivileged`), but debug files are readable only by root.
+  `cat` (`local-unprivileged`), but starting the program does not grant access to its input file. The debugfs
+  root directory is accessible only to root by default; access can be changed through mount options and
+  also depends on individual file permissions. See the [kernel debugfs documentation](https://docs.kernel.org/filesystems/debugfs.html).
+
+The [kernel case studies](cve-case-studies.md) explain these three bugs, the relevant kernel interfaces, and
+the limits of the evidence. The guide already mentions module unloading and debugfs permissions; these
+disagreements alone do not establish that the model lacked that knowledge.
 
 **4.3 Is the raw data kept? Is the code available?** Yes. All code (`collect.py`, `label.py`, tests) is in the
 repository. The full `data/` folder (37 MB) is not on GitHub because anyone can rebuild it with `collect.py`. The
