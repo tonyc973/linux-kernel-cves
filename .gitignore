@@ -8,3 +8,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
+# speaker notes, kept local
+docs/slides/*voiceover*.md

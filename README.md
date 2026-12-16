@@ -127,7 +127,7 @@ library only) and [`web/index.html`](web/index.html) (the page).
 ## Presentations
 
 - [01 — Proposal](docs/slides/01-propunere.pdf): what data we want and why.
-- [02 — Dataset](docs/slides/02-dataset.pdf): what we built and what we learned. The source is [02-dataset.html](docs/slides/02-dataset.html); the spoken text, in Romanian, is [02-dataset-voiceover.md](docs/slides/02-dataset-voiceover.md).
+- [02 — Dataset](docs/slides/02-dataset.pdf): what we built and what we learned. The source is [02-dataset.html](docs/slides/02-dataset.html).
 
 ## Credits
 
