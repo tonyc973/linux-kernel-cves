@@ -71,7 +71,7 @@ if PROVIDER not in PROVIDERS:
     raise SystemExit(f"LLM_PROVIDER must be one of {', '.join(PROVIDERS)}, not {PROVIDER!r}")
 MODEL = PROVIDERS[PROVIDER]["model"]
 WORKERS = PROVIDERS[PROVIDER]["workers"]    # requests sent to the API at the same time
-LLM_LABELS = PROVIDERS[PROVIDER]["labels"]  # not committed: it can be rebuilt with `python label.py llm`
+LLM_LABELS = PROVIDERS[PROVIDER]["labels"]  # the DeepSeek file is committed; the OpenAI one can be rebuilt
 REPORT = PROVIDERS[PROVIDER]["report"]
 TRAIN = Path("data/train.jsonl")             # for anyone who wants to train a model on the LLM labels
 VALIDATION = Path("data/validation.jsonl")

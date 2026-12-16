@@ -15,7 +15,9 @@ python collect.py   # NVD -> data/raw.jsonl (about 5 minutes, no API key, standa
 pip install pytest && pytest
 ```
 
-`data/` is not committed: it is 32 MB and the script rebuilds it.
+`data/raw.jsonl` is not committed: it is 37 MB and the script rebuilds it. The DeepSeek labels
+(`data/llm_labels_deepseek.jsonl`, all 24,804 CVEs, and `data/llm_labels_deepseek_research.jsonl`, the 52 CVEs
+labelled with lookups) are committed, since a new run costs money and gives slightly different answers.
 
 ## Label the data
 

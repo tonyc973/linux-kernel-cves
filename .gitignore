@@ -1,4 +1,7 @@
-data/
+data/*
+# the DeepSeek labels are kept: rebuilding them costs money (~$3) and the results change a little each run
+!data/llm_labels_deepseek.jsonl
+!data/llm_labels_deepseek_research.jsonl
 __pycache__/
 .pytest_cache/
 .venv/
